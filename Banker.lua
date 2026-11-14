@@ -31,15 +31,16 @@ RGXAddon("Banker")({
             addon.db.account = { characters = {} }
         end
 
-        local char_name = UnitName("player")
+        local char_name, realm = UnitFullName("player")
+        local full_name = string.join(" ", char_name, realm)
 
-        if not addon.db.account.characters[char_name] then
+        if not addon.db.account.characters[full_name] then
             if DLAPI then DLAPI.DebugLog("Banker", "init character db") end
 
-            addon.db.account.characters[char_name] = { wallet = {} }
+            addon.db.account.characters[full_name] = { wallet = {} }
         end
 
-        local char = addon.db.account.characters[char_name]
+        local char = addon.db.account.characters[full_name]
 
         char.wallet[BankerCurrency.Gold] = GetMoney()
 
