@@ -37,21 +37,23 @@ RGXAddon("Banker")({
         if not addon.db.account.characters[full_name] then
             if DLAPI then DLAPI.DebugLog("Banker", "init character db") end
 
-            addon.db.account.characters[full_name] = { wallet = {} }
+            addon.db.account.characters[full_name] = {
+                wallet = {
+                    [BankerCurrency.Gold] = GetMoney(),
+                },
+            }
         end
 
-        local char = addon.db.account.characters[full_name]
-
-        char.wallet[BankerCurrency.Gold] = GetMoney()
-
-        if DLAPI then DLAPI.DebugLog("Banker", SerializeTable(addon.db.account)) end
-
         ---@type banker.Session
-        local session = {
+        addon.session = {
             session_diff = 0,
         }
 
-        addon.session = session
+        local char = addon.db.account.characters[full_name]
+
+        addon:After(2, function(self, _timer) char.wallet[BankerCurrency.Gold] = GetMoney() end)
+
+        if DLAPI then DLAPI.DebugLog("Banker", SerializeTable(addon.db.account)) end
 
         if DLAPI then DLAPI.DebugLog("Banker", "registering events") end
 

@@ -30,9 +30,19 @@ function AttachGoldTooltip(moneyFrame, account, session)
         GameTooltip:AddLine("Session", 1, 0.82, 0)
 
         local sign = session.session_diff < 0 and "-" or "+"
+        local diff_col = session.session_diff < 0 and Colors[ColorNames.red] or Colors[ColorNames.green]
         local abs_diff = math.abs(session.session_diff)
 
-        GameTooltip:AddLine(sign .. " " .. GetMoneyString(abs_diff), 1, 1, 1)
+        GameTooltip:AddDoubleLine(
+            sign,
+            GetMoneyString(abs_diff),
+            diff_col.r,
+            diff_col.g,
+            diff_col.b,
+            diff_col.r,
+            diff_col.g,
+            diff_col.b
+        )
 
         GameTooltip:Show()
     end)
