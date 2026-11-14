@@ -49,10 +49,11 @@ RGXAddon("Banker")({
 
         if not addon.db.account.characters[full_name].sessions[session_date] then
             ---@type banker.Session
-            addon.db.account.characters[full_name].sessions[session_date] = {
-                session_diff = 0,
-                transactions = {},
-            }
+            addon.db.account.characters[full_name].sessions[session_date] = { session_diff = 0 }
+        end
+
+        if addon.db.account.characters[full_name].sessions[session_date].transactions then
+            addon.db.account.characters[full_name].sessions[session_date].transactions = nil
         end
 
         local char = addon.db.account.characters[full_name]
@@ -70,15 +71,6 @@ RGXAddon("Banker")({
 
             char.wallet[BankerCurrency.Gold] = new_value
             session.session_diff = session.session_diff + diff
-
-            ---@type banker.Transaction
-            local transaction = {
-                timestamp = tostring(date("%y-%m-%d %H:%M:%S")),
-                currency = BankerCurrency.Gold,
-                amount = diff,
-            }
-
-            table.insert(session.transactions, transaction)
 
             if DLAPI then
                 DLAPI.DebugLog(

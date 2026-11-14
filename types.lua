@@ -7,9 +7,3 @@
 
 ---@class banker.Session
 ---@field session_diff number Total difference between the starting and current amount of money.
----@field transactions banker.Transaction[]
-
----@class banker.Transaction
----@field timestamp string
----@field currency banker.Currency
----@field amount number
