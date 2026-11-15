@@ -7,3 +7,5 @@
 
 ---@class banker.Session
 ---@field session_diff number Total difference between the starting and current amount of money.
+
+-- TODO: have diff by category (trainer, proffession trainer, proffession supplies, etc.)

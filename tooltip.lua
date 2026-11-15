@@ -20,10 +20,15 @@ function AttachGoldTooltip(moneyFrame, account, session)
 
         GameTooltip:AddLine("Total", 1, 0.82, 0)
 
+        local sum = 0
+
         for name, char in pairs(account.characters) do
             local gold = GetMoneyString(char.wallet[BankerCurrency.Gold])
             GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
+            sum = sum + char.wallet[BankerCurrency.Gold]
         end
+
+        GameTooltip:AddDoubleLine("Sum", GetMoneyString(sum), 1, 0.82, 0, 1, 0.82, 0)
 
         GameTooltip:AddLine(DIVIDER)
 
