@@ -45,19 +45,19 @@ RGXAddon("Banker")({
             }
         end
 
-        local session_date = date("%y-%m-%d")
+        local session_name = tostring(date("%y-%m-%d"))
 
-        if not addon.db.account.characters[full_name].sessions[session_date] then
+        if not addon.db.account.characters[full_name].sessions[session_name] then
             ---@type banker.Session
-            addon.db.account.characters[full_name].sessions[session_date] = { session_diff = 0 }
+            addon.db.account.characters[full_name].sessions[session_name] = { session_diff = 0 }
         end
 
-        if addon.db.account.characters[full_name].sessions[session_date].transactions then
-            addon.db.account.characters[full_name].sessions[session_date].transactions = nil
+        if addon.db.account.characters[full_name].sessions[session_name].transactions then
+            addon.db.account.characters[full_name].sessions[session_name].transactions = nil
         end
 
         local char = addon.db.account.characters[full_name]
-        local session = char.sessions[session_date]
+        local session = char.sessions[session_name]
 
         addon:After(2, function(self, _timer) char.wallet[BankerCurrency.Gold] = GetMoney() end)
 
@@ -86,7 +86,8 @@ RGXAddon("Banker")({
         AttachGoldTooltip(
             ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame,
             addon.db.account,
-            session
+            session,
+            session_name
         )
 
         -- GameTooltip:HookScript("OnShow", function(tooltip)
