@@ -41,8 +41,12 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
             local gold = GetMoneyString(char.wallet[BankerCurrency.Gold])
             GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
 
+            local session_diff = 0
+
+            if char.sessions[session_name] then session_diff = char.sessions[session_name].session_diff end
+
             sum = sum + char.wallet[BankerCurrency.Gold]
-            diff_sum = diff_sum + char.sessions[session_name].session_diff
+            diff_sum = diff_sum + session_diff
         end
 
         GameTooltip:AddDoubleLine("Sum", GetMoneyString(sum), 1, 0.82, 0, 1, 0.82, 0)
