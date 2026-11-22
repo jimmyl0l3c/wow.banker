@@ -26,9 +26,9 @@ function InitProfDetector(addon)
 end
 
 function GetGoldCategory()
-    if DETECTOR_STATE.trainer_open and IsTradeskillTrainer() then return BankerGoldCategory.ProfTrainer end
-
-    if DETECTOR_STATE.trainer_open and not IsTradeskillTrainer() then return BankerGoldCategory.ClassTrainer end
+    if DETECTOR_STATE.trainer_open then
+        return IsTradeskillTrainer() and BankerGoldCategory.ProfTrainer or BankerGoldCategory.ClassTrainer
+    end
 
     return BankerGoldCategory.Unknown
 end
