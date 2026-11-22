@@ -1,5 +1,15 @@
 local DIVIDER = "|TInterface\\Common\\UI-TooltipDivider-Transparent:8:200:0:0:8:8:0:200:0:8|t"
 
+local GoldCategoryOrder = {
+    BankerGoldCategory.ClassTrainer,
+    BankerGoldCategory.ProfTrainer,
+    BankerGoldCategory.ProfSupply,
+    BankerGoldCategory.Auction,
+    BankerGoldCategory.Vendor,
+    BankerGoldCategory.Trade,
+    BankerGoldCategory.Unknown,
+}
+
 --- Return sign and absolute value of a number, return red or green color depending on the sign.
 ---@param amount number of money to format
 ---@return string sign
@@ -35,18 +45,12 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
         GameTooltip:AddLine("Total", 1, 0.82, 0)
 
         local sum = 0
-        local diff_sum = 0
 
         for name, char in pairs(account.characters) do
             local gold = GetMoneyString(char.wallet[BankerCurrency.Gold])
-            GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
-
-            local session_diff = 0
-
-            if char.sessions[session_name] then session_diff = char.sessions[session_name].total_diff end
-
             sum = sum + char.wallet[BankerCurrency.Gold]
-            diff_sum = diff_sum + session_diff
+
+            GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
         end
 
         GameTooltip:AddDoubleLine("Sum", GetMoneyString(sum), 1, 0.82, 0, 1, 0.82, 0)
@@ -55,23 +59,35 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
 
         GameTooltip:AddLine("Session", 1, 0.82, 0)
 
-        local sign, abs_diff, diff_col = formatMoney(session.total_diff)
+        local diff_sum = 0
 
-        GameTooltip:AddDoubleLine(
-            "Current character",
-            sign .. GetMoneyString(abs_diff),
-            1,
-            1,
-            1,
-            diff_col.r,
-            diff_col.g,
-            diff_col.b
-        )
+        for name, char in pairs(account.characters) do
+            local session_diff = 0
+
+            if char.sessions[session_name] then
+                session_diff = char.sessions[session_name].total_diff
+
+                local sign, abs_diff, diff_col = formatMoney(session_diff)
+
+                GameTooltip:AddDoubleLine(
+                    name,
+                    sign .. GetMoneyString(abs_diff),
+                    1,
+                    1,
+                    1,
+                    diff_col.r,
+                    diff_col.g,
+                    diff_col.b
+                )
+            end
+
+            diff_sum = diff_sum + session_diff
+        end
 
         local sum_sign, abs_sum, sum_diff_col = formatMoney(diff_sum)
 
         GameTooltip:AddDoubleLine(
-            "Total diff",
+            "Sum",
             sum_sign .. GetMoneyString(abs_sum),
             1,
             0.82,
@@ -85,20 +101,37 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
 
         GameTooltip:AddLine("Session by category", 1, 0.82, 0)
 
-        for category, diff in pairs(session.diff) do
-            sign, abs_diff, diff_col = formatMoney(diff)
+        for _, category in ipairs(GoldCategoryOrder) do
+            local d = session.diff[category]
 
-            GameTooltip:AddDoubleLine(
-                category,
-                sign .. GetMoneyString(abs_diff),
-                1,
-                1,
-                1,
-                diff_col.r,
-                diff_col.g,
-                diff_col.b
-            )
+            if d then
+                local sign, abs_diff, diff_col = formatMoney(d)
+
+                GameTooltip:AddDoubleLine(
+                    category,
+                    sign .. GetMoneyString(abs_diff),
+                    1,
+                    1,
+                    1,
+                    diff_col.r,
+                    diff_col.g,
+                    diff_col.b
+                )
+            end
         end
+
+        local sign, abs_diff, diff_col = formatMoney(session.total_diff)
+
+        GameTooltip:AddDoubleLine(
+            "Sum",
+            sign .. GetMoneyString(abs_diff),
+            1,
+            0.82,
+            0,
+            diff_col.r,
+            diff_col.g,
+            diff_col.b
+        )
 
         GameTooltip:Show()
     end)
