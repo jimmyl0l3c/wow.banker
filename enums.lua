@@ -11,8 +11,8 @@ BankerCurrency = {
 ---@enum banker.GoldCategory
 BankerGoldCategory = {
     ClassTrainer = "ClassTrainer",
-    ProfTrainer = "ProffessionTrainer",
-    ProfSupply = "ProffesionSupplies",
+    ProfTrainer = "ProfessionTrainer",
+    ProfSupply = "ProfessionSupplies",
     Auction = "Auction",
     Vendor = "Vendor",
     Trade = "Trade",

@@ -9,8 +9,8 @@
 debug.lua
 enums.lua
 types.lua
+detector.lua
 tooltip.lua
-detect_prof.lua
 migrations.lua
 
 Banker.lua

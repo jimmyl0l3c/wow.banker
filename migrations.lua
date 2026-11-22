@@ -1,5 +1,16 @@
 ---@diagnostic disable: inject-field
-local ver = 1
+local ver = 2
+
+--- Rename field in a table (replace old with new, remove old).
+---@param tbl table table to update
+---@param old_name string old/current name of the field
+---@param new_name string new name of the field
+local function renameField(tbl, old_name, new_name)
+    if not tbl[old_name] then return end
+
+    tbl[new_name] = tbl[old_name]
+    tbl[old_name] = nil
+end
 
 local migrations = {
     [1] = function(db)
@@ -8,16 +19,24 @@ local migrations = {
 
         for _, char in pairs(account.characters) do
             for _, session in pairs(char.sessions) do
+                renameField(session, "session_diff", "total_diff")
+
                 if not session.diff then
                     session.diff = {
-                        [BankerGoldCategory.Unknown] = session.session_diff or session.total_diff,
+                        [BankerGoldCategory.Unknown] = session.total_diff,
                     }
                 end
+            end
+        end
+    end,
+    [2] = function(db)
+        ---@type banker.Account
+        local account = db.account
 
-                if not session.total_diff then
-                    session.total_diff = session.session_diff
-                    session.session_diff = nil
-                end
+        for _, char in pairs(account.characters) do
+            for _, session in pairs(char.sessions) do
+                renameField(session.diff, "ProffessionTrainer", BankerGoldCategory.ProfTrainer)
+                renameField(session.diff, "ProffesionSupplies", BankerGoldCategory.ProfSupply)
             end
         end
     end,

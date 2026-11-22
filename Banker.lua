@@ -76,6 +76,9 @@ RGXAddon("Banker")({
             char.wallet[BankerCurrency.Gold] = new_value
             session.total_diff = session.total_diff + diff
 
+            local category = GetGoldCategory() or BankerGoldCategory.Unknown
+            session.diff[category] = (session.diff[category] or 0) + diff
+
             if DLAPI then
                 DLAPI.DebugLog(
                     "Banker",
@@ -95,9 +98,5 @@ RGXAddon("Banker")({
             session,
             session_name
         )
-
-        -- GameTooltip:HookScript("OnShow", function(tooltip)
-        --     -- if DLAPI then DLAPI.DebugLog("Banker", "tooltip: %s", SerializeTable(tooltip)) end
-        -- end)
     end,
 })
