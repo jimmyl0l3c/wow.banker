@@ -45,6 +45,11 @@ local migrations = {
 function MigrateBankerData(db)
     if not db.data_version then db.data_version = 0 end
 
+    if not db.account then
+        -- NOTE: clean db, skip migrations
+        return
+    end
+
     if db.data_version >= ver then return end
 
     for i = db.data_version + 1, ver do
