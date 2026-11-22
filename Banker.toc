@@ -10,5 +10,7 @@ debug.lua
 enums.lua
 types.lua
 tooltip.lua
+detect_prof.lua
+migrations.lua
 
 Banker.lua

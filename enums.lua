@@ -8,6 +8,17 @@ BankerCurrency = {
     Gold = "gold",
 }
 
+---@enum banker.GoldCategory
+BankerGoldCategory = {
+    ClassTrainer = "ClassTrainer",
+    ProfTrainer = "ProffessionTrainer",
+    ProfSupply = "ProffesionSupplies",
+    Auction = "Auction",
+    Vendor = "Vendor",
+    Trade = "Trade",
+    Unknown = "Unknown",
+}
+
 ---@enum banker.ColorName
 ColorNames = {
     red = "Red",

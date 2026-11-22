@@ -43,7 +43,7 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
 
             local session_diff = 0
 
-            if char.sessions[session_name] then session_diff = char.sessions[session_name].session_diff end
+            if char.sessions[session_name] then session_diff = char.sessions[session_name].total_diff end
 
             sum = sum + char.wallet[BankerCurrency.Gold]
             diff_sum = diff_sum + session_diff
@@ -55,14 +55,14 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
 
         GameTooltip:AddLine("Session", 1, 0.82, 0)
 
-        local sign, abs_diff, diff_col = formatMoney(session.session_diff)
+        local sign, abs_diff, diff_col = formatMoney(session.total_diff)
 
         GameTooltip:AddDoubleLine(
-            sign,
-            GetMoneyString(abs_diff),
-            diff_col.r,
-            diff_col.g,
-            diff_col.b,
+            "Current character",
+            sign .. GetMoneyString(abs_diff),
+            1,
+            1,
+            1,
             diff_col.r,
             diff_col.g,
             diff_col.b
@@ -80,6 +80,25 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
             sum_diff_col.g,
             sum_diff_col.b
         )
+
+        GameTooltip:AddLine(DIVIDER)
+
+        GameTooltip:AddLine("Session by category", 1, 0.82, 0)
+
+        for category, diff in pairs(session.diff) do
+            sign, abs_diff, diff_col = formatMoney(diff)
+
+            GameTooltip:AddDoubleLine(
+                category,
+                sign .. GetMoneyString(abs_diff),
+                1,
+                1,
+                1,
+                diff_col.r,
+                diff_col.g,
+                diff_col.b
+            )
+        end
 
         GameTooltip:Show()
     end)

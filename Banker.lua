@@ -24,6 +24,8 @@ RGXAddon("Banker")({
     onInit = function(addon)
         if DLAPI then DLAPI.DebugLog("Banker", "initializing") end
 
+        MigrateBankerData(addon.db)
+
         if not addon.db.account then
             if DLAPI then DLAPI.DebugLog("Banker", "init account db") end
 
@@ -35,7 +37,7 @@ RGXAddon("Banker")({
         local full_name = string.join(" ", char_name, realm)
 
         if not addon.db.account.characters[full_name] then
-            if DLAPI then DLAPI.DebugLog("Banker", "init character db") end
+            if DLAPI then DLAPI.DebugLog("Banker", "init character db: %s", full_name) end
 
             addon.db.account.characters[full_name] = {
                 wallet = {
@@ -48,8 +50,10 @@ RGXAddon("Banker")({
         local session_name = tostring(date("%y-%m-%d"))
 
         if not addon.db.account.characters[full_name].sessions[session_name] then
+            if DLAPI then DLAPI.DebugLog("Banker", "init session: %s", session_name) end
+
             ---@type banker.Session
-            addon.db.account.characters[full_name].sessions[session_name] = { session_diff = 0 }
+            addon.db.account.characters[full_name].sessions[session_name] = { total_diff = 0, diff = {} }
         end
 
         if addon.db.account.characters[full_name].sessions[session_name].transactions then
@@ -70,7 +74,7 @@ RGXAddon("Banker")({
             local diff = new_value - char.wallet[BankerCurrency.Gold]
 
             char.wallet[BankerCurrency.Gold] = new_value
-            session.session_diff = session.session_diff + diff
+            session.total_diff = session.total_diff + diff
 
             if DLAPI then
                 DLAPI.DebugLog(
@@ -78,10 +82,12 @@ RGXAddon("Banker")({
                     "player money updated: %s (%s, total: %s)",
                     tostring(new_value),
                     tostring(diff),
-                    tostring(session.session_diff)
+                    tostring(session.total_diff)
                 )
             end
         end)
+
+        InitProfDetector(addon)
 
         AttachGoldTooltip(
             ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame,
