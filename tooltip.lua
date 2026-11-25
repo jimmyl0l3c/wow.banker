@@ -28,7 +28,8 @@ end
 ---@param account banker.Account user account
 ---@param session banker.Session current user session
 ---@param session_name string name of the current user sesion
-function AttachGoldTooltip(moneyFrame, account, session, session_name)
+---@param anonymize_names boolean if true, replaces character names with random names
+function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize_names)
     if not moneyFrame or moneyFrame.goldTooltipHooked then return end
     moneyFrame.goldTooltipHooked = true
 
@@ -46,9 +47,13 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
 
         local sum = 0
 
+        if anonymize_names then ResetNameCounter() end
+
         for name, char in pairs(account.characters) do
             local gold = GetMoneyString(char.wallet[BankerCurrency.Gold])
             sum = sum + char.wallet[BankerCurrency.Gold]
+
+            if anonymize_names then name = AnonymizeName() end
 
             GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
         end
@@ -61,6 +66,8 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
 
         local diff_sum = 0
 
+        if anonymize_names then ResetNameCounter() end
+
         for name, char in pairs(account.characters) do
             local session_diff = 0
 
@@ -68,6 +75,8 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name)
                 session_diff = char.sessions[session_name].total_diff
 
                 local sign, abs_diff, diff_col = formatMoney(session_diff)
+
+                if anonymize_names then name = AnonymizeName() end
 
                 GameTooltip:AddDoubleLine(
                     name,

@@ -28,3 +28,23 @@ function SerializeTable(val, name, skipnewlines, depth)
 
     return tmp
 end
+
+local debugNames = {
+    index = 1,
+    names = {
+        "Illidan Stormrage",
+        "Orgrim Doomhammer",
+        "Cairne Bloodhoof",
+        "Jaina Proudmoore",
+        "Muradin Bronzebeard",
+        "Tirion Fordring",
+    },
+}
+
+function AnonymizeName()
+    local name = debugNames.names[debugNames.index]
+    debugNames.index = (debugNames.index + 1) % (#debugNames.names + 1)
+    return name
+end
+
+function ResetNameCounter() debugNames.index = 1 end

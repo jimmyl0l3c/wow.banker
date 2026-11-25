@@ -4,20 +4,12 @@ RGXAddon("Banker")({
     db = {
         global = true,
         enabled = true,
-        volume = 80,
+        anonymizeNames = false,
     },
-    -- every = {
-    --     heartbeat = {
-    --         30,
-    --         function(self, timer)
-    --             self.money = GetMoney()
-    --         end,
-    --     },
-    -- },
     options = {
         General = {
             { toggle = "enabled", label = "Enable Addon" },
-            { slider = "volume", label = "Volume", min = 0, max = 100, suffix = "%" },
+            { toggle = "anonymizeNames", label = "Replace character names" },
         },
     },
     welcome = "loaded — /banker for options",
@@ -96,7 +88,8 @@ RGXAddon("Banker")({
             ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame,
             addon.db.account,
             session,
-            session_name
+            session_name,
+            addon.db.anonymizeNames
         )
     end,
 })
