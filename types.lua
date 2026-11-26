@@ -1,6 +1,7 @@
 ---@class banker.DB
 ---@field account banker.Account
 ---@field anonymizeNames boolean
+---@field enableStorage boolean
 
 ---@class banker.Account
 ---@field characters table<string, banker.Character>

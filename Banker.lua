@@ -4,11 +4,13 @@ RGXAddon("Banker")({
     db = {
         global = true,
         enabled = true,
+        enableStorage = false,
         anonymizeNames = false,
     },
     options = {
         General = {
             { toggle = "enabled", label = "Enable Addon" },
+            { toggle = "enableStorage", label = "Enable Storage feature" },
             { toggle = "anonymizeNames", label = "Replace character names" },
         },
     },
@@ -63,7 +65,8 @@ RGXAddon("Banker")({
 
         addon:After(2, function(self, _timer)
             char.wallet[BankerCurrency.Gold] = GetMoney()
-            char.inventory.items = ScanBags()
+
+            if addon.db.enableStorage then char.inventory.items = ScanBags() end
         end)
 
         if DLAPI then DLAPI.DebugLog("Banker", SerializeTable(addon.db.account)) end
@@ -80,7 +83,8 @@ RGXAddon("Banker")({
         end)
 
         InitProfDetector(addon)
-        InitStorage(addon)
+
+        if addon.db.enableStorage then InitStorage(addon) end
 
         AttachGoldTooltip(
             ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame,
