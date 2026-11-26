@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Banker
 ## Author: Filip Joska
-## Version: 0.1.0
+## Version: 0.2.0
 ## RequiredDeps: RGX-Framework
 ## OptionalDeps: _DebugLog
 ## SavedVariables: BankerDB
@@ -10,6 +10,7 @@ debug.lua
 enums.lua
 types.lua
 util.lua
+storage.lua
 detector.lua
 tooltip.lua
 migrations.lua

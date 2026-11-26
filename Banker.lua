@@ -35,6 +35,17 @@ RGXAddon("Banker")({
                     [BankerCurrency.Gold] = GetMoney(),
                 },
                 sessions = {},
+
+                inventory = {
+                    items = {},
+                    bags = {},
+                    freeSlots = 0,
+                },
+                bank = {
+                    items = {},
+                    bags = {},
+                    freeSlots = 0,
+                },
             }
         end
 
@@ -50,7 +61,10 @@ RGXAddon("Banker")({
         local char = addon.db.account.characters[full_name]
         local session = char.sessions[session_name]
 
-        addon:After(2, function(self, _timer) char.wallet[BankerCurrency.Gold] = GetMoney() end)
+        addon:After(2, function(self, _timer)
+            char.wallet[BankerCurrency.Gold] = GetMoney()
+            char.inventory.items = ScanBags()
+        end)
 
         if DLAPI then DLAPI.DebugLog("Banker", SerializeTable(addon.db.account)) end
 
@@ -66,6 +80,7 @@ RGXAddon("Banker")({
         end)
 
         InitProfDetector(addon)
+        InitStorage(addon)
 
         AttachGoldTooltip(
             ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame,

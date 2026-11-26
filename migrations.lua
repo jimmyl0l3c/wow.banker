@@ -1,5 +1,5 @@
 ---@diagnostic disable: inject-field
-local ver = 2
+local ver = 3
 
 --- Rename field in a table (replace old with new, remove old).
 ---@param tbl table table to update
@@ -38,6 +38,23 @@ local migrations = {
                 renameField(session.diff, "ProffessionTrainer", BankerGoldCategory.ProfTrainer)
                 renameField(session.diff, "ProffesionSupplies", BankerGoldCategory.ProfSupply)
             end
+        end
+    end,
+    [3] = function(db)
+        ---@type banker.Account
+        local account = db.account
+
+        for _, char in pairs(account.characters) do
+            char.inventory = {
+                items = {},
+                bags = {},
+                freeSlots = 0,
+            }
+            char.bank = {
+                items = {},
+                bags = {},
+                freeSlots = 0,
+            }
         end
     end,
 }

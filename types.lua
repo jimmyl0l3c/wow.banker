@@ -8,6 +8,18 @@
 ---@class banker.Character
 ---@field wallet table<banker.Currency, number>
 ---@field sessions table<string, banker.Session>
+---@field inventory banker.Storage
+---@field bank banker.Storage
+
+---@class banker.Storage
+---@field items table<string, number>
+---@field bags banker.Bag[]
+---@field freeSlots number
+
+---@class banker.Bag
+---@field name string
+---@field slots number
+---@field type banker.BagType
 
 ---@class banker.Session
 ---@field total_diff number Total difference between the starting and current amount of money.

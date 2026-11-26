@@ -20,6 +20,15 @@ BankerGoldCategory = {
     Unknown = "Unknown",
 }
 
+---@enum banker.BagType
+BankerBagType = {
+    -- TODO: change the values
+    Generic = "generic",
+    Reagent = "reagent",
+    Quiver = "arrows",
+    Ammo = "ammo",
+}
+
 ---@enum banker.MoneyOrderOfMagnitude
 MoneyOrderOfMagnitude = {
     Copper = 1,
