@@ -25,8 +25,7 @@ RGXAddon("Banker")({
             addon.db.account = { characters = {} }
         end
 
-        local char_name, realm = UnitFullName("player")
-        local full_name = string.join(" ", char_name, realm)
+        local full_name = GetCharFullName()
 
         if not addon.db.account.characters[full_name] then
             if DLAPI then DLAPI.DebugLog("Banker", "init character db: %s", full_name) end
@@ -39,17 +38,13 @@ RGXAddon("Banker")({
             }
         end
 
-        local session_name = tostring(date("%y-%m-%d"))
+        local session_name = GetSessionName()
 
         if not addon.db.account.characters[full_name].sessions[session_name] then
             if DLAPI then DLAPI.DebugLog("Banker", "init session: %s", session_name) end
 
             ---@type banker.Session
             addon.db.account.characters[full_name].sessions[session_name] = { total_diff = 0, diff = {} }
-        end
-
-        if addon.db.account.characters[full_name].sessions[session_name].transactions then
-            addon.db.account.characters[full_name].sessions[session_name].transactions = nil
         end
 
         local char = addon.db.account.characters[full_name]
@@ -66,20 +61,8 @@ RGXAddon("Banker")({
             local diff = new_value - char.wallet[BankerCurrency.Gold]
 
             char.wallet[BankerCurrency.Gold] = new_value
-            session.total_diff = session.total_diff + diff
 
-            local category = GetGoldCategory() or BankerGoldCategory.Unknown
-            session.diff[category] = (session.diff[category] or 0) + diff
-
-            if DLAPI then
-                DLAPI.DebugLog(
-                    "Banker",
-                    "player money updated: %s (%s, total: %s)",
-                    tostring(new_value),
-                    tostring(diff),
-                    tostring(session.total_diff)
-                )
-            end
+            UpdateGoldDiff(addon.db, diff, GetGoldCategory())
         end)
 
         InitProfDetector(addon)

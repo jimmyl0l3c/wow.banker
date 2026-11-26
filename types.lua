@@ -1,3 +1,7 @@
+---@class banker.DB
+---@field account banker.Account
+---@field anonymizeNames boolean
+
 ---@class banker.Account
 ---@field characters table<string, banker.Character>
 
@@ -13,5 +17,3 @@
 ---@field r number
 ---@field g number
 ---@field b number
-
--- TODO: have diff by category (trainer, proffession trainer, proffession supplies, etc.)

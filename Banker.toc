@@ -9,6 +9,7 @@
 debug.lua
 enums.lua
 types.lua
+util.lua
 detector.lua
 tooltip.lua
 migrations.lua

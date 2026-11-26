@@ -16,7 +16,15 @@ BankerGoldCategory = {
     Auction = "Auction",
     Vendor = "Vendor",
     Trade = "Trade",
+    Loot = "Loot",
     Unknown = "Unknown",
+}
+
+---@enum banker.MoneyOrderOfMagnitude
+MoneyOrderOfMagnitude = {
+    Copper = 1,
+    Silver = 100,
+    Gold = 10000,
 }
 
 ---@enum banker.ColorName
