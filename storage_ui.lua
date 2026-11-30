@@ -63,6 +63,15 @@ function InitStorageUI(addon)
             button.name:SetPoint("RIGHT", button.count, "LEFT", -6, 0)
             button.name:SetJustifyH("LEFT")
             button.name:SetWordWrap(false)
+
+            button:SetScript("OnClick", function(self)
+                if self.data and self.data.ref then
+                    if DLAPI then DLAPI.DebugLog("Banker", "item ref: %s", self.data.ref) end
+                    -- DevTools_Dump(self.data.ref)
+
+                    if IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.data.ref) end
+                end
+            end)
         end
 
         button.data = data
@@ -102,7 +111,7 @@ function InitStorageUI(addon)
 
     local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
     searchBox:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, 0)
-    searchBox:SetAutoFocus(true)
+    searchBox:SetAutoFocus(false)
     searchBox:SetSize(145, 24)
 
     local function MatchesQuery(element, query)
