@@ -140,8 +140,13 @@ end
 local function FlattenStorageData(account)
     ---@type table<string, banker.StorageUI.SourcedItem>
     local data = {}
+    local anonymize = STATE.addon and STATE.addon.db.anonymizeNames
+
+    if anonymize then ResetNameCounter() end
 
     for name, char in pairs(account.characters) do
+        if anonymize then name = AnonymizeName() end
+
         for ref, count in pairs(char.inventory.items) do
             if not data[ref] then
                 data[ref] = {
