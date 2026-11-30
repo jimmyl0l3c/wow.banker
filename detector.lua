@@ -1,44 +1,28 @@
 DETECTOR_STATE = {
     addon = nil,
-    trainer_open = false,
-    merchant_open = false,
-    auction_open = false,
-    loot_open = false,
+    trainerOpen = false,
+    merchantOpen = false,
+    auctionOpen = false,
+    pendingAuctions = {},
 }
 
 --- TRAINER_SHOW handler
-local function OnTrainerShow() DETECTOR_STATE.trainer_open = true end
+local function OnTrainerShow() DETECTOR_STATE.trainerOpen = true end
 
 --- TRAINER_CLOSED handler
-local function OnTrainerClosed() DETECTOR_STATE.trainer_open = false end
+local function OnTrainerClosed() DETECTOR_STATE.trainerOpen = false end
 
 --- MERCHANT_SHOW handler
-local function OnMerchantShow() DETECTOR_STATE.merchant_open = true end
+local function OnMerchantShow() DETECTOR_STATE.merchantOpen = true end
 
 --- MERCHANT_CLOSED handler
-local function OnMerchantClosed() DETECTOR_STATE.merchant_open = false end
+local function OnMerchantClosed() DETECTOR_STATE.merchantOpen = false end
 
 --- AUCTION_HOUSE_SHOW handler
-local function OnAuctionShow() DETECTOR_STATE.auction_open = true end
+local function OnAuctionShow() DETECTOR_STATE.auctionOpen = true end
 
 --- AUCTION_HOUSE_CLOSED handler
-local function OnAuctionClosed() DETECTOR_STATE.auction_open = false end
-
---- LOOT_OPENED handler
----@param event string event name, should be "LOOT_OPENED"
----@param autoLoot boolean
----@param isFromItem boolean
-local function OnLootOpened(event, autoLoot, isFromItem) DETECTOR_STATE.loot_open = true end
-
---- LOOT_CLOSED handler
-local function OnLootClosed() DETECTOR_STATE.loot_open = false end
-
---- NEW_RECIPE_LEARNED handler
----@param event string event name, should be "NEW_RECIPE_LEARNED"
----@param recipeID number
----@param recipeLevel number?
----@param baseRecipeID number?
-local function OnNewRecipeLearned(event, recipeID, recipeLevel, baseRecipeID) end
+local function OnAuctionClosed() DETECTOR_STATE.auctionOpen = false end
 
 --- CHAT_MSG_MONEY handler (fired when uni loots money)
 ---@param event string event name, should be "CHAT_MSG_MONEY"
@@ -91,6 +75,58 @@ local function OnChatMsgMoney(
     UpdateGoldDiff(DETECTOR_STATE.addon.db, -total, BankerGoldCategory.Unknown)
 end
 
+--- MAIL_INBOX_UPDATE handler
+local function OnMailInboxUpdate()
+    DETECTOR_STATE.pendingAuctions = {}
+
+    local numItems, totalItems = GetInboxNumItems()
+
+    if numItems <= 0 then return end
+
+    for i = 1, numItems do
+        local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(i)
+
+        if string.find(sender, ".* Auction House$") and money then DETECTOR_STATE.pendingAuctions[i] = money end
+    end
+
+    if DLAPI then
+        DLAPI.DebugLog("Banker", "pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
+    end
+end
+
+--- CLOSE_INBOX_ITEM handler
+---@param event string
+---@param mailIndex number
+local function OnCloseInboxItem(event, mailIndex)
+    local auctionMoney = DETECTOR_STATE.pendingAuctions[mailIndex]
+
+    if not auctionMoney then return end
+
+    local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(mailIndex)
+
+    if not string.find(sender, ".* Auction House$") then
+        if DLAPI then
+            DLAPI.DebugLog(
+                "Banker",
+                "expected auction, got: %s",
+                SerializeTable({
+                    sender = sender,
+                    subject = subject,
+                })
+            )
+        else
+            print("BankerError! Expected mail from auction, got: " .. sender .. "(subject: " .. subject .. ")")
+        end
+        return
+    end
+
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, auctionMoney, BankerGoldCategory.Auction)
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, -auctionMoney, BankerGoldCategory.Unknown)
+end
+
+--- MAIL_CLOSED handler
+local function OnMailClosed() DETECTOR_STATE.pendingAuctions = {} end
+
 function InitProfDetector(addon)
     if DLAPI then DLAPI.DebugLog("Banker", "init detector") end
 
@@ -98,27 +134,30 @@ function InitProfDetector(addon)
 
     addon:RegisterEvent("TRAINER_SHOW", OnTrainerShow)
     addon:RegisterEvent("TRAINER_CLOSED", OnTrainerClosed)
+
     addon:RegisterEvent("MERCHANT_SHOW", OnMerchantShow)
     addon:RegisterEvent("MERCHANT_CLOSED", OnMerchantClosed)
+
+    addon:RegisterEvent("CHAT_MSG_MONEY", OnChatMsgMoney)
+
     addon:RegisterEvent("AUCTION_HOUSE_SHOW", OnAuctionShow)
     addon:RegisterEvent("AUCTION_HOUSE_CLOSED", OnAuctionClosed)
-    addon:RegisterEvent("LOOT_OPENED", OnLootOpened)
-    addon:RegisterEvent("LOOT_CLOSED", OnLootClosed)
-    addon:RegisterEvent("NEW_RECIPE_LEARNED", OnNewRecipeLearned)
-    addon:RegisterEvent("CHAT_MSG_MONEY", OnChatMsgMoney)
+    addon:RegisterEvent("MAIL_INBOX_UPDATE", OnMailInboxUpdate)
+    addon:RegisterEvent("CLOSE_INBOX_ITEM", OnCloseInboxItem)
+    addon:RegisterEvent("MAIL_CLOSED", OnMailClosed)
 end
 
 function GetGoldCategory()
-    if DETECTOR_STATE.trainer_open then
+    if DETECTOR_STATE.trainerOpen then
         return IsTradeskillTrainer() and BankerGoldCategory.ProfTrainer or BankerGoldCategory.ClassTrainer
     end
 
-    if DETECTOR_STATE.merchant_open then
+    if DETECTOR_STATE.merchantOpen then
         -- TODO: check for ProfSupply
         return BankerGoldCategory.Vendor
     end
 
-    if DETECTOR_STATE.auction_open then return BankerGoldCategory.Auction end
+    if DETECTOR_STATE.auctionOpen then return BankerGoldCategory.Auction end
 
     return BankerGoldCategory.Unknown
 end
