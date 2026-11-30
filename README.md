@@ -1,6 +1,6 @@
 # Banker addon
 
-Addon for World of Warcraft Forever for tracking gold and items accross characters.
+Addon for World of Warcraft Forever for tracking gold and items across characters.
 
 ![Addon preview](./img/screenshot.png)
 
@@ -21,3 +21,5 @@ Everything else gets added to the `Unknown` category.
 The addon also keeps track of all the items you have in your inventory and bank across all characters.
 
 **NOTE:** This feature is a work-in-progress and off by default. The UI is subject to change.
+
+![Storage feature preview](./img/storage.png)
