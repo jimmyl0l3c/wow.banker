@@ -102,7 +102,7 @@ function InitStorageUI(addon)
 
     local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
     searchBox:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, 0)
-    searchBox:SetAutoFocus(false)
+    searchBox:SetAutoFocus(true)
     searchBox:SetSize(145, 24)
 
     local function MatchesQuery(element, query)
@@ -205,10 +205,49 @@ function SetStorageUIData(account)
     PopulateNewDataProvider(data)
 end
 
-function ShowStorageUI()
+function ToggleStorageUI()
     if not STATE.frame then return end
+
+    if STATE.frame:IsShown() then
+        STATE.frame:Hide()
+        return
+    end
 
     SetStorageUIData(STATE.addon.db.account)
 
     STATE.frame:Show()
+end
+
+function AttachStorageButton(moneyFrame)
+    if not moneyFrame or moneyFrame.storageButtonAdded then return end
+    moneyFrame.storageButtonAdded = true
+
+    local btn = CreateFrame("Button", "BankerStorageButton", moneyFrame)
+    btn:SetPoint("BOTTOMLEFT", moneyFrame, "BOTTOMLEFT", 0, -2)
+    btn:SetSize(18, 18)
+
+    local icon = btn:CreateTexture(nil, "ARTWORK")
+    icon:SetAllPoints()
+    icon:SetSize(17, 17)
+    icon:SetTexture(133628)
+    btn.icon = icon
+
+    local mask = btn:CreateMaskTexture()
+    mask:SetAllPoints(icon)
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    icon:AddMaskTexture(mask)
+
+    local border = btn:CreateTexture(nil, "OVERLAY")
+    border:SetSize(40, 40)
+    border:SetPoint("TOPLEFT", icon, -3, 3)
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+    btn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
+        GameTooltip:SetText("Banker Storage")
+        GameTooltip:AddLine("Toggle storage list", 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    btn:SetScript("OnLeave", GameTooltip_Hide)
+    btn:SetScript("OnClick", ToggleStorageUI)
 end

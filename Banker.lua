@@ -86,12 +86,10 @@ RGXAddon("Banker")({
 
         if addon.db.enableStorage then InitStorage(addon) end
 
-        AttachGoldTooltip(
-            ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame,
-            addon.db.account,
-            session,
-            session_name,
-            addon.db.anonymizeNames
-        )
+        local moneyFrame = ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame
+
+        AttachGoldTooltip(moneyFrame, addon.db.account, session, session_name, addon.db.anonymizeNames)
+
+        if addon.db.enableStorage then AttachStorageButton(moneyFrame) end
     end,
 })
