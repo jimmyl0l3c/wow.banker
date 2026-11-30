@@ -1,0 +1,214 @@
+local ROW_HEIGHT = 22
+local FRAME_NAME = "BankerStorageList"
+
+local STATE = {
+    addon = nil,
+    frame = nil,
+    view = nil,
+    data = nil,
+}
+
+local function PopulateNewDataProvider(data)
+    if not STATE.view then return end
+
+    local provider = CreateDataProvider(data)
+    STATE.view:SetDataProvider(provider)
+end
+
+function InitStorageUI(addon)
+    STATE.addon = addon
+
+    local frame = CreateFrame("Frame", FRAME_NAME, UIParent, "BasicFrameTemplateWithInset")
+    frame:SetSize(320, 420)
+    frame:SetPoint("CENTER")
+    frame:SetMovable(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+    frame:Hide()
+    table.insert(UISpecialFrames, FRAME_NAME)
+
+    local title = frame.TitleText or (frame.TitleContainer and frame.TitleContainer.TitleText)
+    if title then
+        title:SetText("Banker - storage")
+        title:SetPoint("LEFT", 6, 0)
+    end
+
+    local scrollBox = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
+    scrollBox:SetPoint("TOPLEFT", 10, -32)
+    scrollBox:SetPoint("BOTTOMRIGHT", -26, 12)
+
+    local scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
+    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 6, 0)
+    scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 0)
+
+    --- Init row
+    ---@param data banker.StorageUI.Item|banker.StorageUI.ItemSource
+    local function InitRow(button, data)
+        if not button.icon then
+            local hl = button:CreateTexture(nil, "HIGHLIGHT")
+            hl:SetAllPoints()
+            hl:SetColorTexture(1, 1, 1, 0.1)
+
+            button.icon = button:CreateTexture(nil, "ARTWORK")
+            button.icon:SetSize(ROW_HEIGHT - 2, ROW_HEIGHT - 2)
+            button.icon:SetPoint("LEFT", 4, 0)
+
+            button.count = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            button.count:SetPoint("RIGHT", -6, 0)
+
+            button.name = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            button.name:SetPoint("LEFT", button.icon, "RIGHT", 6, 0)
+            button.name:SetPoint("RIGHT", button.count, "LEFT", -6, 0)
+            button.name:SetJustifyH("LEFT")
+            button.name:SetWordWrap(false)
+        end
+
+        button.data = data
+
+        if data.ref and not data.char then
+            local ref = data.ref
+            local name = C_Item.GetItemInfo(ref) or "Loading..."
+            local icon = select(5, C_Item.GetItemInfoInstant(ref))
+
+            button.icon:Show()
+            button.icon:SetTexture(icon or 134400)
+            button.name:SetText(name)
+            button.count:SetText("x" .. (data.count or 0))
+        elseif data.char then
+            button.icon:Hide()
+            button.name:SetText(data.char .. " - " .. data.type)
+            button.count:SetText("x" .. (data.count or 0))
+        end
+    end
+
+    local view = CreateScrollBoxListLinearView()
+    view:SetElementFactory(function(factory, data) factory("Button", InitRow) end)
+    view:SetElementExtentCalculator(function(dataIndex, data) return ROW_HEIGHT end)
+    view:SetPadding(0, 0, 0, 0, 0) -- top, bottom, left, right, spacing
+
+    ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
+
+    -- view:SetElementResetter(function(frame, data)
+    --     -- Insert reset code here
+    -- end)
+
+    local dataProvider = CreateDataProvider()
+    view:SetDataProvider(dataProvider)
+
+    STATE.frame = frame
+    STATE.view = view
+
+    local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
+    searchBox:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, 0)
+    searchBox:SetAutoFocus(false)
+    searchBox:SetSize(145, 24)
+
+    local function MatchesQuery(element, query)
+        local elName = element.name or C_Item.GetItemInfo(element.ref)
+        if not elName then return false end
+        return string.find(elName:lower(), query:lower(), 1, true)
+    end
+
+    local function OnTextChanged(editBox)
+        local q = editBox:GetText()
+
+        local matches = {}
+        for _, element in ipairs(STATE.data) do
+            if MatchesQuery(element, q) then table.insert(matches, element) end
+        end
+
+        PopulateNewDataProvider(matches)
+    end
+
+    searchBox:HookScript("OnTextChanged", OnTextChanged)
+end
+
+--- Transform storage data to flat list.
+---@param account banker.Account
+---@return (banker.StorageUI.Item|banker.StorageUI.ItemSource)[]
+local function FlattenStorageData(account)
+    ---@type table<string, banker.StorageUI.SourcedItem>
+    local data = {}
+
+    for name, char in pairs(account.characters) do
+        for ref, count in pairs(char.inventory.items) do
+            if not data[ref] then
+                data[ref] = {
+                    ref = ref,
+                    name = C_Item.GetItemInfo(ref),
+                    count = 0,
+                    sources = {},
+                }
+            end
+
+            ---@type banker.StorageUI.ItemSource
+            local item = {
+                ref = ref,
+                name = data[ref].name,
+                char = name,
+                type = "inv",
+                count = count,
+            }
+
+            table.insert(data[ref].sources, item)
+            data[ref].count = data[ref].count + count
+        end
+
+        for ref, count in pairs(char.bank.items) do
+            if not data[ref] then
+                data[ref] = {
+                    ref = ref,
+                    name = C_Item.GetItemInfo(ref),
+                    count = 0,
+                    sources = {},
+                }
+            end
+
+            ---@type banker.StorageUI.ItemSource
+            local item = {
+                ref = ref,
+                name = data[ref].name,
+                char = name,
+                type = "bank",
+                count = count,
+            }
+
+            table.insert(data[ref].sources, item)
+            data[ref].count = data[ref].count + count
+        end
+    end
+
+    local flatList = {}
+
+    for ref, detail in pairs(data) do
+        table.insert(flatList, {
+            ref = ref,
+            name = detail.name,
+            count = detail.count,
+        })
+
+        for _, source in ipairs(detail.sources) do
+            table.insert(flatList, source)
+        end
+    end
+
+    return flatList
+end
+
+function SetStorageUIData(account)
+    local data = FlattenStorageData(account)
+
+    STATE.data = data
+
+    PopulateNewDataProvider(data)
+end
+
+function ShowStorageUI()
+    if not STATE.frame then return end
+
+    SetStorageUIData(STATE.addon.db.account)
+
+    STATE.frame:Show()
+end

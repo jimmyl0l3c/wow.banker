@@ -10,6 +10,7 @@ debug.lua
 enums.lua
 types.lua
 util.lua
+storage_ui.lua
 storage.lua
 detector.lua
 tooltip.lua

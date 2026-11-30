@@ -30,3 +30,15 @@
 ---@field r number
 ---@field g number
 ---@field b number
+
+---@class banker.StorageUI.Item
+---@field ref string
+---@field name string
+---@field count number
+
+---@class banker.StorageUI.SourcedItem : banker.StorageUI.Item
+---@field sources banker.StorageUI.ItemSource[]
+
+---@class banker.StorageUI.ItemSource : banker.StorageUI.Item
+---@field char string
+---@field type string

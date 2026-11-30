@@ -58,4 +58,6 @@ function InitStorage(addon)
     STORAGE_STATE.addon = addon
 
     addon:RegisterEvent("BANKFRAME_OPENED", OnBankframeOpened)
+
+    InitStorageUI(addon)
 end
