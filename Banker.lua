@@ -27,12 +27,12 @@ RGXAddon("Banker")({
             addon.db.account = { characters = {} }
         end
 
-        local full_name = GetCharFullName()
+        local fullName = GetCharFullName()
 
-        if not addon.db.account.characters[full_name] then
-            if DLAPI then DLAPI.DebugLog("Banker", "init character db: %s", full_name) end
+        if not addon.db.account.characters[fullName] then
+            if DLAPI then DLAPI.DebugLog("Banker", "init character db: %s", fullName) end
 
-            addon.db.account.characters[full_name] = {
+            addon.db.account.characters[fullName] = {
                 wallet = {
                     [BankerCurrency.Gold] = GetMoney(),
                 },
@@ -53,14 +53,14 @@ RGXAddon("Banker")({
 
         local session_name = GetSessionName()
 
-        if not addon.db.account.characters[full_name].sessions[session_name] then
+        if not addon.db.account.characters[fullName].sessions[session_name] then
             if DLAPI then DLAPI.DebugLog("Banker", "init session: %s", session_name) end
 
             ---@type banker.Session
-            addon.db.account.characters[full_name].sessions[session_name] = { total_diff = 0, diff = {} }
+            addon.db.account.characters[fullName].sessions[session_name] = { total_diff = 0, diff = {} }
         end
 
-        local char = addon.db.account.characters[full_name]
+        local char = addon.db.account.characters[fullName]
         local session = char.sessions[session_name]
 
         addon:After(2, function(self, _timer)

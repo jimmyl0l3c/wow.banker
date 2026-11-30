@@ -1,5 +1,6 @@
 local STORAGE_STATE = {
     addon = nil,
+    bankBagChanged = false,
 }
 
 --- Scan character's bags and returns the contents.
@@ -48,8 +49,15 @@ local function OnBankframeOpened()
     charBank.items = bankItems
 
     if DLAPI then DLAPI.DebugLog("Banker", "bank db updated") end
+end
 
-    -- TODO: listen to changes in bank and bags for further updates
+local function OnBankframeClosed() STORAGE_STATE.bankBagChanged = false end
+
+local function OnBagUpdate(event, bagID)
+    if bagID >= Enum.BagIndex.CharacterBankTab_1 and bagID <= Enum.BagIndex.CharacterBankTab_6 then
+        STORAGE_STATE.bankBagChanged = true
+        if DLAPI then DLAPI.DebugLog("Banker", "bank change detected") end
+    end
 end
 
 function InitStorage(addon)
@@ -58,6 +66,22 @@ function InitStorage(addon)
     STORAGE_STATE.addon = addon
 
     addon:RegisterEvent("BANKFRAME_OPENED", OnBankframeOpened)
+    addon:RegisterEvent("BANKFRAME_CLOSED", OnBankframeClosed)
+    addon:RegisterEvent("BAG_UPDATE", OnBagUpdate)
+    addon:RegisterEvent("BAG_UPDATE_DELAYED", function()
+        if DLAPI then DLAPI.DebugLog("Banker", "updating storage data") end
+
+        local fullName = GetCharFullName()
+        ---@type banker.Character
+        local char = STORAGE_STATE.addon.db.account.characters[fullName]
+
+        char.inventory.items = ScanBags()
+
+        if STORAGE_STATE.bankBagChanged then
+            char.bank.items = ScanBank()
+            STORAGE_STATE.bankBagChanged = false
+        end
+    end)
 
     InitStorageUI(addon)
 end
