@@ -14,6 +14,7 @@ BankerGoldCategory = {
     ProfTrainer = "ProfessionTrainer",
     ProfSupply = "ProfessionSupplies",
     Auction = "Auction",
+    Taxi = "Taxi",
     Vendor = "Vendor",
     Trade = "Trade",
     Quests = "Quests",

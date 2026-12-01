@@ -10,6 +10,7 @@ The addon also tracks, what you spend/make your gold on during your sessions. It
 
 - ClassTrainer
 - ProfessionTrainer
+- Taxi (flight paths)
 - Auction
 - Vendor
 - Quests

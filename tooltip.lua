@@ -5,6 +5,7 @@ local GoldCategoryOrder = {
     BankerGoldCategory.ProfTrainer,
     BankerGoldCategory.ProfSupply,
     BankerGoldCategory.Auction,
+    BankerGoldCategory.Taxi,
     BankerGoldCategory.Vendor,
     BankerGoldCategory.Trade,
     BankerGoldCategory.Quests,

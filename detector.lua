@@ -173,5 +173,7 @@ function GetGoldCategory()
 
     if DETECTOR_STATE.auctionOpen then return BankerGoldCategory.Auction end
 
+    if UnitOnTaxi("player") then return BankerGoldCategory.Taxi end
+
     return BankerGoldCategory.Unknown
 end
