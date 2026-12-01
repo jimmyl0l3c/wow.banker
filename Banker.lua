@@ -56,8 +56,7 @@ RGXAddon("Banker")({
         if not addon.db.account.characters[fullName].sessions[session_name] then
             if DLAPI then DLAPI.DebugLog("Banker", "init session: %s", session_name) end
 
-            ---@type banker.Session
-            addon.db.account.characters[fullName].sessions[session_name] = { total_diff = 0, diff = {} }
+            addon.db.account.characters[fullName].sessions[session_name] = InitSession()
         end
 
         local char = addon.db.account.characters[fullName]

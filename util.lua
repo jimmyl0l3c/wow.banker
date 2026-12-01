@@ -29,6 +29,10 @@ end
 ---@return string sessionName
 function GetSessionName() return tostring(date("%y-%m-%d")) end
 
+--- Create a new session.
+---@return banker.Session
+function InitSession() return { total_diff = 0, diff = {} } end
+
 --- Update diff of the current character in the current session in the set category.
 ---@param db banker.DB
 ---@param diff number
@@ -38,6 +42,10 @@ function UpdateGoldDiff(db, diff, category)
 
     local fullName = GetCharFullName()
     local sessionName = GetSessionName()
+
+    if not db.account.characters[fullName].sessions[sessionName] then
+        db.account.characters[fullName].sessions[sessionName] = InitSession()
+    end
 
     local session = db.account.characters[fullName].sessions[sessionName]
 
