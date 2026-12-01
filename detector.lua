@@ -127,6 +127,18 @@ end
 --- MAIL_CLOSED handler
 local function OnMailClosed() DETECTOR_STATE.pendingAuctions = {} end
 
+--- QUEST_TURNED_IN handler
+---@param event string
+---@param questID number
+---@param xpReward number
+---@param moneyReward number
+local function OnQuestTurnedIn(event, questID, xpReward, moneyReward)
+    if moneyReward <= 0 then return end
+
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, moneyReward, BankerGoldCategory.Quests)
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, -moneyReward, BankerGoldCategory.Unknown)
+end
+
 function InitProfDetector(addon)
     if DLAPI then DLAPI.DebugLog("Banker", "init detector") end
 
@@ -139,6 +151,8 @@ function InitProfDetector(addon)
     addon:RegisterEvent("MERCHANT_CLOSED", OnMerchantClosed)
 
     addon:RegisterEvent("CHAT_MSG_MONEY", OnChatMsgMoney)
+
+    addon:RegisterEvent("QUEST_TURNED_IN", OnQuestTurnedIn)
 
     addon:RegisterEvent("AUCTION_HOUSE_SHOW", OnAuctionShow)
     addon:RegisterEvent("AUCTION_HOUSE_CLOSED", OnAuctionClosed)

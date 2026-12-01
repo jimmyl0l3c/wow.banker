@@ -12,6 +12,7 @@ The addon also tracks, what you spend/make your gold on during your sessions. It
 - ProfessionTrainer
 - Auction
 - Vendor
+- Quests
 - Loot
 
 Everything else gets added to the `Unknown` category.
