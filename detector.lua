@@ -74,7 +74,7 @@ local function OnChatMsgMoney(
     local total = ParseCoinText(text)
 
     UpdateGoldDiff(DETECTOR_STATE.addon.db, total, BankerGoldCategory.Loot)
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, -total, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, -total, GetGoldCategory())
 end
 
 --- MAIL_INBOX_UPDATE handler
