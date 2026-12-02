@@ -4,6 +4,8 @@ DETECTOR_STATE = {
     merchantOpen = false,
     auctionOpen = false,
     pendingAuctions = {},
+    pendingMailIncome = {},
+    pendingMail = nil,
 }
 
 --- TRAINER_SHOW handler
@@ -78,6 +80,7 @@ end
 --- MAIL_INBOX_UPDATE handler
 local function OnMailInboxUpdate()
     DETECTOR_STATE.pendingAuctions = {}
+    DETECTOR_STATE.pendingMailIncome = {}
 
     local numItems, totalItems = GetInboxNumItems()
 
@@ -86,11 +89,16 @@ local function OnMailInboxUpdate()
     for i = 1, numItems do
         local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(i)
 
-        if string.find(sender, ".* Auction House$") and money then DETECTOR_STATE.pendingAuctions[i] = money end
+        if string.find(sender, ".* Auction House$") and money then
+            DETECTOR_STATE.pendingAuctions[i] = money
+        elseif money then
+            DETECTOR_STATE.pendingMailIncome[i] = money
+        end
     end
 
     if DLAPI then
         DLAPI.DebugLog("Banker", "pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
+        DLAPI.DebugLog("Banker", "pending mail income: %s", SerializeTable(DETECTOR_STATE.pendingMailIncome))
     end
 end
 
@@ -99,10 +107,17 @@ end
 ---@param mailIndex number
 local function OnCloseInboxItem(event, mailIndex)
     local auctionMoney = DETECTOR_STATE.pendingAuctions[mailIndex]
-
-    if not auctionMoney then return end
+    local nonAuctionMoney = DETECTOR_STATE.pendingMailIncome[mailIndex]
 
     local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(mailIndex)
+
+    if nonAuctionMoney then
+        UpdateGoldDiff(DETECTOR_STATE.addon.db, nonAuctionMoney, BankerGoldCategory.Mail)
+        UpdateGoldDiff(DETECTOR_STATE.addon.db, -nonAuctionMoney, BankerGoldCategory.Unknown)
+        return
+    end
+
+    if not auctionMoney then return end
 
     if not string.find(sender, ".* Auction House$") then
         if DLAPI then
@@ -125,7 +140,10 @@ local function OnCloseInboxItem(event, mailIndex)
 end
 
 --- MAIL_CLOSED handler
-local function OnMailClosed() DETECTOR_STATE.pendingAuctions = {} end
+local function OnMailClosed()
+    DETECTOR_STATE.pendingAuctions = {}
+    DETECTOR_STATE.pendingMailIncome = {}
+end
 
 --- QUEST_TURNED_IN handler
 ---@param event string
@@ -138,6 +156,41 @@ local function OnQuestTurnedIn(event, questID, xpReward, moneyReward)
     UpdateGoldDiff(DETECTOR_STATE.addon.db, moneyReward, BankerGoldCategory.Quests)
     UpdateGoldDiff(DETECTOR_STATE.addon.db, -moneyReward, BankerGoldCategory.Unknown)
 end
+
+--- Capture mail that is being sent.
+---@param recipient string
+---@param subject string
+---@param body string
+local function CaptureMail(recipient, subject, body)
+    DETECTOR_STATE.pendingMail = {
+        recipient = recipient,
+        subject = subject,
+        price = GetSendMailPrice(),
+        money = GetSendMailMoney(),
+        cod = GetSendMailCOD(),
+    }
+end
+
+hooksecurefunc("SendMail", CaptureMail)
+
+--- MAIL_SEND_SUCCESS handler
+---@param event string event name
+local function OnMailSendSuccess(event)
+    if not DETECTOR_STATE.pendingMail then return end
+
+    if DLAPI then DLAPI.DebugLog("Banker", "pending mail: %s", SerializeTable(DETECTOR_STATE.pendingMail)) end
+
+    local total = DETECTOR_STATE.pendingMail.price
+
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, -total, BankerGoldCategory.Mail)
+    UpdateGoldDiff(DETECTOR_STATE.addon.db, total, BankerGoldCategory.Unknown)
+
+    DETECTOR_STATE.pendingMail = nil
+end
+
+--- MAIL_FAILED handler
+---@param event string event name
+local function OnMailFailed(event) DETECTOR_STATE.pendingMail = nil end
 
 function InitProfDetector(addon)
     if DLAPI then DLAPI.DebugLog("Banker", "init detector") end
@@ -159,6 +212,9 @@ function InitProfDetector(addon)
     addon:RegisterEvent("MAIL_INBOX_UPDATE", OnMailInboxUpdate)
     addon:RegisterEvent("CLOSE_INBOX_ITEM", OnCloseInboxItem)
     addon:RegisterEvent("MAIL_CLOSED", OnMailClosed)
+
+    addon:RegisterEvent("MAIL_SEND_SUCCESS", OnMailSendSuccess)
+    addon:RegisterEvent("MAIL_FAILED", OnMailFailed)
 end
 
 function GetGoldCategory()

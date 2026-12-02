@@ -7,6 +7,7 @@ local GoldCategoryOrder = {
     BankerGoldCategory.Auction,
     BankerGoldCategory.Taxi,
     BankerGoldCategory.Vendor,
+    BankerGoldCategory.Mail,
     BankerGoldCategory.Trade,
     BankerGoldCategory.Quests,
     BankerGoldCategory.Loot,

@@ -16,6 +16,7 @@ BankerGoldCategory = {
     Auction = "Auction",
     Taxi = "Taxi",
     Vendor = "Vendor",
+    Mail = "Mail",
     Trade = "Trade",
     Quests = "Quests",
     Loot = "Loot",
