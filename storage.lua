@@ -15,7 +15,7 @@ function ScanBags()
         end
     end
 
-    if DLAPI then DLAPI.DebugLog("Banker", "inventory scanned") end
+    LOGGER:Debug("inventory scanned")
 
     return items
 end
@@ -32,7 +32,7 @@ function ScanBank()
         end
     end
 
-    if DLAPI then DLAPI.DebugLog("Banker", "bank scanned") end
+    LOGGER:Debug("bank scanned")
 
     return items
 end
@@ -48,7 +48,7 @@ local function OnBankframeOpened()
 
     charBank.items = bankItems
 
-    if DLAPI then DLAPI.DebugLog("Banker", "bank db updated") end
+    LOGGER:Debug("bank db updated")
 end
 
 local function OnBankframeClosed() STORAGE_STATE.bankBagChanged = false end
@@ -56,12 +56,12 @@ local function OnBankframeClosed() STORAGE_STATE.bankBagChanged = false end
 local function OnBagUpdate(event, bagID)
     if bagID >= Enum.BagIndex.CharacterBankTab_1 and bagID <= Enum.BagIndex.CharacterBankTab_6 then
         STORAGE_STATE.bankBagChanged = true
-        if DLAPI then DLAPI.DebugLog("Banker", "bank change detected") end
+        LOGGER:Debug("bank change detected")
     end
 end
 
 function InitStorage(addon)
-    if DLAPI then DLAPI.DebugLog("Banker", "init storage") end
+    LOGGER:Debug("init storage")
 
     STORAGE_STATE.addon = addon
 
@@ -69,7 +69,7 @@ function InitStorage(addon)
     addon:RegisterEvent("BANKFRAME_CLOSED", OnBankframeClosed)
     addon:RegisterEvent("BAG_UPDATE", OnBagUpdate)
     addon:RegisterEvent("BAG_UPDATE_DELAYED", function()
-        if DLAPI then DLAPI.DebugLog("Banker", "updating storage data") end
+        LOGGER:Debug("updating storage data")
 
         local fullName = GetCharFullName()
         ---@type banker.Character

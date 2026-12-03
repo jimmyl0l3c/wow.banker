@@ -55,13 +55,10 @@ function UpdateGoldDiff(db, diff, category)
 
     if session.diff[category] == 0 then session.diff[category] = nil end
 
-    if DLAPI then
-        DLAPI.DebugLog(
-            "Banker",
-            "money diff updated: %s (%s, total: %s)",
-            tostring(category),
-            tostring(diff),
-            tostring(session.total_diff)
-        )
-    end
+    LOGGER:Info(
+        "money diff updated: %s (%s, total: %s)",
+        tostring(category),
+        tostring(diff),
+        tostring(session.total_diff)
+    )
 end

@@ -66,7 +66,7 @@ function InitStorageUI(addon)
 
             button:SetScript("OnClick", function(self)
                 if self.data and self.data.ref then
-                    if DLAPI then DLAPI.DebugLog("Banker", "item ref: %s", self.data.ref) end
+                    LOGGER:Debug("item ref: %s", self.data.ref)
                     -- DevTools_Dump(self.data.ref)
 
                     if IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.data.ref) end

@@ -70,7 +70,7 @@ function MigrateBankerData(db)
     if db.data_version >= ver then return end
 
     for i = db.data_version + 1, ver do
-        if DLAPI then DLAPI.DebugLog("Banker", "running data migration: %d", i) end
+        LOGGER:Info("running data migration: %d", i)
 
         migrations[i](db)
         db.data_version = i

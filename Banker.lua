@@ -16,12 +16,12 @@ RGXAddon("Banker")({
     },
     welcome = "loaded — /banker for options",
     onInit = function(addon)
-        if DLAPI then DLAPI.DebugLog("Banker", "initializing") end
+        LOGGER:Debug("initializing")
 
         MigrateBankerData(addon.db)
 
         if not addon.db.account then
-            if DLAPI then DLAPI.DebugLog("Banker", "init account db") end
+            LOGGER:Info("init account db")
 
             ---@type banker.Account
             addon.db.account = { characters = {} }
@@ -30,7 +30,7 @@ RGXAddon("Banker")({
         local fullName = GetCharFullName()
 
         if not addon.db.account.characters[fullName] then
-            if DLAPI then DLAPI.DebugLog("Banker", "init character db: %s", fullName) end
+            LOGGER:Info("init character db: %s", fullName)
 
             addon.db.account.characters[fullName] = {
                 wallet = {
@@ -54,7 +54,7 @@ RGXAddon("Banker")({
         local session_name = GetSessionName()
 
         if not addon.db.account.characters[fullName].sessions[session_name] then
-            if DLAPI then DLAPI.DebugLog("Banker", "init session: %s", session_name) end
+            LOGGER:Info("init session: %s", session_name)
 
             addon.db.account.characters[fullName].sessions[session_name] = InitSession()
         end
@@ -68,9 +68,9 @@ RGXAddon("Banker")({
             if addon.db.enableStorage then char.inventory.items = ScanBags() end
         end)
 
-        if DLAPI then DLAPI.DebugLog("Banker", SerializeTable(addon.db.account)) end
+        LOGGER:Debug(SerializeTable(addon.db.account))
 
-        if DLAPI then DLAPI.DebugLog("Banker", "registering events") end
+        LOGGER:Debug("registering events")
 
         addon:RegisterEvent("PLAYER_MONEY", function()
             local new_value = GetMoney()

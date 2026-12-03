@@ -96,10 +96,8 @@ local function OnMailInboxUpdate()
         end
     end
 
-    if DLAPI then
-        DLAPI.DebugLog("Banker", "pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
-        DLAPI.DebugLog("Banker", "pending mail income: %s", SerializeTable(DETECTOR_STATE.pendingMailIncome))
-    end
+    LOGGER:Debug("pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
+    LOGGER:Debug("pending mail income: %s", SerializeTable(DETECTOR_STATE.pendingMailIncome))
 end
 
 --- CLOSE_INBOX_ITEM handler
@@ -120,18 +118,13 @@ local function OnCloseInboxItem(event, mailIndex)
     if not auctionMoney then return end
 
     if not string.find(sender, ".* Auction House$") then
-        if DLAPI then
-            DLAPI.DebugLog(
-                "Banker",
-                "expected auction, got: %s",
-                SerializeTable({
-                    sender = sender,
-                    subject = subject,
-                })
-            )
-        else
-            print("BankerError! Expected mail from auction, got: " .. sender .. "(subject: " .. subject .. ")")
-        end
+        LOGGER:Error(
+            "expected mail from auction, got: %s",
+            SerializeTable({
+                sender = sender,
+                subject = subject,
+            })
+        )
         return
     end
 
@@ -178,7 +171,7 @@ hooksecurefunc("SendMail", CaptureMail)
 local function OnMailSendSuccess(event)
     if not DETECTOR_STATE.pendingMail then return end
 
-    if DLAPI then DLAPI.DebugLog("Banker", "pending mail: %s", SerializeTable(DETECTOR_STATE.pendingMail)) end
+    LOGGER:Info("pending mail: %s", SerializeTable(DETECTOR_STATE.pendingMail))
 
     local total = DETECTOR_STATE.pendingMail.price
 
@@ -193,7 +186,7 @@ end
 local function OnMailFailed(event) DETECTOR_STATE.pendingMail = nil end
 
 function InitProfDetector(addon)
-    if DLAPI then DLAPI.DebugLog("Banker", "init detector") end
+    LOGGER:Debug("init detector")
 
     DETECTOR_STATE.addon = addon
 
