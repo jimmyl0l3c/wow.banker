@@ -11,7 +11,7 @@ function ParseCoinText(text)
         if order ~= nil then
             total = total + tonumber(n) * order
         else
-            print("Unknown coin order name: " .. orderName)
+            LOGGER:Error("Unknown coin order name: %s", orderName)
         end
     end
 

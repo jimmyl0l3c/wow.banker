@@ -16,6 +16,8 @@ RGXAddon("Banker")({
     },
     welcome = "loaded — /banker for options",
     onInit = function(addon)
+        LOGGER:Init()
+
         LOGGER:Debug("initializing")
 
         MigrateBankerData(addon.db)
@@ -67,8 +69,6 @@ RGXAddon("Banker")({
 
             if addon.db.enableStorage then char.inventory.items = ScanBags() end
         end)
-
-        LOGGER:Debug(SerializeTable(addon.db.account))
 
         LOGGER:Debug("registering events")
 
