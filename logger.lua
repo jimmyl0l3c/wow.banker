@@ -51,6 +51,16 @@ local function shallowCopy(tbl)
     return cp
 end
 
+--- Log using DLAPI
+---@param record banker.Log.Record
+local function logUsingDLAPI(sessionName, record)
+    if not DLAPI then return end
+
+    local flevel = formatLogLevel(record.level)
+
+    DLAPI.DebugLog("Banker - " .. sessionName, flevel .. ": " .. record.message)
+end
+
 -- TODO: have logs export
 
 LOGGER = {
@@ -70,6 +80,14 @@ function LOGGER:Init()
     self.ready = true
 
     LOGGER:CleanLogs()
+
+    if DLAPI then
+        for key, records in pairs(BankerLogs.logs) do
+            for _, record in ipairs(records) do
+                logUsingDLAPI(key, record)
+            end
+        end
+    end
 end
 
 function LOGGER:CleanLogs()
@@ -93,26 +111,23 @@ end
 ---@param msg string
 ---@vararg any
 function LOGGER:Log(level, msg, ...)
-    local flevel = formatLogLevel(level)
-
-    if DLAPI then DLAPI.DebugLog("Banker", flevel .. ": " .. msg, ...) end
-
-    local fmsg = string.format(msg, ...)
+    local timestamp = time()
+    local sessionName = tostring(date("%y-%m-%d", timestamp))
 
     ---@type banker.Log.Record
     local record = {
-        timestamp = tostring(date("%y-%m-%d %H:%M:%S")),
+        timestamp = tostring(date("%y-%m-%d %H:%M:%S", timestamp)),
         level = level,
-        message = fmsg,
+        message = string.format(msg, ...),
         ctx = shallowCopy(self.ctx),
     }
 
+    logUsingDLAPI(sessionName, record)
+
     if not self.ready then
-        print(string.format("Banker: [%s] %s", formatLogLevel(BankerLogLevel.Fatal), fmsg))
+        print(string.format("Banker: [%s] %s", formatLogLevel(BankerLogLevel.Fatal), record.message))
         return
     end
-
-    local sessionName = tostring(date("%y-%m-%d"))
 
     if not BankerLogs.logs[sessionName] then BankerLogs.logs[sessionName] = {} end
 
