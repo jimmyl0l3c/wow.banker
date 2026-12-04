@@ -76,16 +76,3 @@ function JLibDB:MigrateFromRGX(dbName)
         },
     }
 end
-
-JLibDB.Util = {}
-
---- Rename field in a table (replace old with new, remove old).
----@param tbl table table to update
----@param old_name string old/current name of the field
----@param new_name string new name of the field
-function JLibDB.Util:RenameField(tbl, old_name, new_name)
-    if not tbl[old_name] then return end
-
-    tbl[new_name] = tbl[old_name]
-    tbl[old_name] = nil
-end

@@ -20,7 +20,7 @@ BankerMigrations = {
 
             for _, char in pairs(account.characters) do
                 for _, session in pairs(char.sessions) do
-                    JLibDB.Util:RenameField(session, "session_diff", "total_diff")
+                    JLibUtil.RenameField(session, "session_diff", "total_diff")
 
                     if not session.diff then
                         session.diff = {
@@ -36,8 +36,8 @@ BankerMigrations = {
 
             for _, char in pairs(account.characters) do
                 for _, session in pairs(char.sessions) do
-                    JLibDB.Util:RenameField(session.diff, "ProffessionTrainer", BankerGoldCategory.ProfTrainer)
-                    JLibDB.Util:RenameField(session.diff, "ProffesionSupplies", BankerGoldCategory.ProfSupply)
+                    JLibUtil.RenameField(session.diff, "ProffessionTrainer", BankerGoldCategory.ProfTrainer)
+                    JLibUtil.RenameField(session.diff, "ProffesionSupplies", BankerGoldCategory.ProfSupply)
                 end
             end
         end,

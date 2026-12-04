@@ -1,6 +1,6 @@
-JLibEncoder = {}
+JLibEncoder = JLibEncoder or {}
 
-function JLibEncoder:SerializeValue(val)
+local function SerializeValue(val)
     if not val then return "nil" end
 
     local t = type(val)
@@ -15,7 +15,7 @@ function JLibEncoder:SerializeValue(val)
         local tmp = "{"
 
         for k, v in pairs(val) do
-            tmp = tmp .. string.format("[%s]=%s,", self:SerializeValue(k), self:SerializeValue(v))
+            tmp = tmp .. string.format("[%s]=%s,", SerializeValue(k), SerializeValue(v))
         end
 
         return tmp .. "}"
@@ -24,7 +24,7 @@ function JLibEncoder:SerializeValue(val)
     return '"[INSERIALIZABLE:' .. t .. ']"'
 end
 
-function JLibEncoder:b64Encode(s)
+local function b64Encode(s)
     local charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
     local out = {}
 
@@ -32,10 +32,10 @@ function JLibEncoder:b64Encode(s)
     local rembits = 0
 
     for i = 1, #s do
-        local b = string.byte(s, i)
+        local b = type(s) == "string" and string.byte(s, i) or s[i]
 
         if b > 255 then
-            print("bigger:" .. b)
+            JLibLog:Error("Unexpected value over 1 B: %s (%d)", string.sub(s, i, i), b)
             return out
         end
 
@@ -60,3 +60,6 @@ function JLibEncoder:b64Encode(s)
 
     return table.concat(out)
 end
+
+JLibEncoder.SerializeValue = SerializeValue
+JLibEncoder.b64Encode = b64Encode

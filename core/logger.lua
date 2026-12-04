@@ -6,6 +6,7 @@ JLibLog = {
     ready = false,
     ctx = {},
     exportFrame = nil,
+    exportTaskFrame = nil,
 }
 
 ---@enum jlib.Log.Level
@@ -37,19 +38,6 @@ local function formatLogLevel(level)
 
     if color then return string.format("|cff%s%s|r", color, level) end
     return level
-end
-
---- Create a shallow copy of a table.
----@param tbl table<string, any>
----@return table<string, any>
-local function shallowCopy(tbl)
-    local cp = {}
-
-    for key, value in pairs(tbl) do
-        cp[key] = value
-    end
-
-    return cp
 end
 
 --- Log using DLAPI
@@ -126,7 +114,7 @@ function JLibLog:Log(level, msg, ...)
         timestamp = tostring(date("%y-%m-%d %H:%M:%S", timestamp)),
         level = level,
         message = string.format(msg, ...),
-        ctx = shallowCopy(self.ctx),
+        ctx = JLibUtil.ShallowCopy(self.ctx),
     }
 
     logUsingDLAPI(sessionName, record)
@@ -184,14 +172,20 @@ SlashCmdList["JLIBEXPORTLOGS"] = function()
         JLibLog.exportFrame = { frame = frame, editBox = scroll.EditBox }
     end
 
-    local ok, result = pcall(
-        function() return JLibEncoder:b64Encode(JLibEncoder:SerializeValue(_G[JLibLog.dbName])) end
-    )
+    if not JLibLog.exportTaskFrame then JLibLog.exportTaskFrame = CreateFrame("Frame") end
 
-    if ok then
+    JLibUtil.RunAsync(JLibLog.exportTaskFrame, function()
+        local serialized = JLibEncoder.SerializeValue(_G[JLibLog.dbName])
+
+        coroutine.yield()
+
+        local gzip = JLibEncoder.gzip(serialized, coroutine.yield)
+
+        local result = JLibEncoder.b64Encode(gzip)
+
+        print("Export data prepared, showing text box.")
+
         JLibLog.exportFrame.editBox:SetText(result)
         JLibLog.exportFrame.frame:Show()
-    else
-        print("Could not serialize data: ", result)
-    end
+    end)
 end
