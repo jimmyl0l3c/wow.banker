@@ -1,16 +1,5 @@
 ---@diagnostic disable: inject-field
 
--- --- Rename field in a table (replace old with new, remove old).
--- ---@param tbl table table to update
--- ---@param old_name string old/current name of the field
--- ---@param new_name string new name of the field
--- local function renameField(tbl, old_name, new_name)
---     if not tbl[old_name] then return end
---
---     tbl[new_name] = tbl[old_name]
---     tbl[old_name] = nil
--- end
-
 BankerDefaults = {
     settings = {
         enableStorage = false,

@@ -2,9 +2,10 @@ local addonName, _ = ...
 
 JLibLog = {
     dbName = "BankerLogs",
-    ctx = {},
     retention = 60 * 60 * 24 * 3,
     ready = false,
+    ctx = {},
+    exportFrame = nil,
 }
 
 ---@enum jlib.Log.Level
@@ -68,8 +69,6 @@ end
 --- Get the addon name.
 ---@return string
 function JLibLog:AddonName() return JLibLog.ctx.addonName or addonName or "JLibLog" end
-
--- TODO: have logs export
 
 function JLibLog:Init()
     if not _G[self.dbName] then
@@ -150,3 +149,49 @@ function JLibLog:Info(msg, ...) self:Log(JLibLog.Level.Info, msg, ...) end
 function JLibLog:Warn(msg, ...) self:Log(JLibLog.Level.Warn, msg, ...) end
 function JLibLog:Error(msg, ...) self:Log(JLibLog.Level.Error, msg, ...) end
 function JLibLog:Fatal(msg, ...) self:Log(JLibLog.Level.Fatal, msg, ...) end
+
+SLASH_JLIBEXPORTLOGS1 = "/jliblogsexport"
+SlashCmdList["JLIBEXPORTLOGS"] = function()
+    print("Preparing data for export...")
+
+    if not JLibLog.exportFrame then
+        local frame = CreateFrame("Frame", "JLibLogExportBox", UIParent, "BasicFrameTemplateWithInset")
+        frame:SetSize(640, 420)
+        frame:SetPoint("CENTER")
+        frame:SetMovable(true)
+        frame:EnableMouse(true)
+        frame:RegisterForDrag("LeftButton")
+        frame:SetScript("OnDragStart", frame.StartMoving)
+        frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+        frame:Hide()
+        table.insert(UISpecialFrames, "JLibLogExportBox")
+
+        local title = frame.TitleText or (frame.TitleContainer and frame.TitleContainer.TitleText)
+        if title then
+            title:SetText("JLibLog - export")
+            title:SetPoint("LEFT", 6, 0)
+        end
+
+        local scroll = CreateFrame("ScrollFrame", nil, frame, "InputScrollFrameTemplate")
+        scroll:SetPoint("TOPLEFT", frame.InsetBg, "TOPLEFT", 8, -8)
+        scroll:SetPoint("BOTTOMRIGHT", frame.InsetBg, "BOTTOMRIGHT", -8, 8)
+        scroll.EditBox:SetFontObject(ChatFontNormal)
+        scroll.EditBox:SetMaxLetters(0)
+        scroll.EditBox:SetAutoFocus(false)
+        scroll.EditBox:SetWidth(scroll:GetWidth())
+        scroll:SetScript("OnSizeChanged", function(self, w) self.EditBox:SetWidth(w) end)
+
+        JLibLog.exportFrame = { frame = frame, editBox = scroll.EditBox }
+    end
+
+    local ok, result = pcall(
+        function() return JLibEncoder:b64Encode(JLibEncoder:SerializeValue(_G[JLibLog.dbName])) end
+    )
+
+    if ok then
+        JLibLog.exportFrame.editBox:SetText(result)
+        JLibLog.exportFrame.frame:Show()
+    else
+        print("Could not serialize data: ", result)
+    end
+end

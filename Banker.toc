@@ -6,6 +6,7 @@
 ## SavedVariables: BankerDB, BankerLogs
 
 core/types.lua
+core/encoding.lua
 core/constants.lua
 core/logger.lua
 core/database.lua
