@@ -13,7 +13,8 @@ JLib.eventFrame:SetScript("OnEvent", function(self, event, ...)
     if not handlers then return end
 
     for _, handler in pairs(handlers) do
-        handler(event, ...)
+        local ok, err = pcall(handler, event, ...)
+        if not ok then JLibLog:Error("Event handler %s failed: %s", event, err) end
     end
 end)
 
@@ -27,7 +28,12 @@ function JLib:RegisterEvent(event, callback, id)
     if not self.eventHandlers[event] then self.eventHandlers[event] = {} end
 
     if not self.registeredEvents[event] then
-        self.eventFrame:RegisterEvent(event)
+        local ok, registered = pcall(self.eventFrame.RegisterEvent, self.eventFrame, event)
+        if not ok or not registered then
+            JLibLog:Error("Could not register event %s: %s", event, registered)
+            return
+        end
+
         self.registeredEvents[event] = true
     end
 
@@ -47,7 +53,7 @@ end
 JLib:RegisterEvent("ADDON_LOADED", function(_, addon)
     if addon ~= addonName then return end
 
-    JLibLog:Info("Initializing %s", addon)
+    JLibLog:Info("Initializing JLib.")
 
     JLibLog:Init()
 end, "JLib.Init")
@@ -60,6 +66,8 @@ function JLib:Addon(opts)
     JLib.addons[opts.name] = opts
 
     self:OnInit(function()
+        JLibLog:Info("Initializing %s.", opts.name)
+
         if opts.db then
             JLibDB:MigrateFromRGX(opts.db.name)
 
