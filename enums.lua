@@ -32,13 +32,6 @@ BankerBagType = {
     Ammo = "ammo",
 }
 
----@enum banker.MoneyOrderOfMagnitude
-MoneyOrderOfMagnitude = {
-    Copper = 1,
-    Silver = 100,
-    Gold = 10000,
-}
-
 ---@enum banker.ColorName
 ColorNames = {
     red = "Red",

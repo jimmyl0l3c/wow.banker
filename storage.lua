@@ -1,5 +1,5 @@
 local STORAGE_STATE = {
-    addon = nil,
+    db = nil,
     bankBagChanged = false,
 }
 
@@ -15,7 +15,7 @@ function ScanBags()
         end
     end
 
-    LOGGER:Debug("inventory scanned")
+    JLibLog:Debug("inventory scanned")
 
     return items
 end
@@ -32,7 +32,7 @@ function ScanBank()
         end
     end
 
-    LOGGER:Debug("bank scanned")
+    JLibLog:Debug("bank scanned")
 
     return items
 end
@@ -42,13 +42,13 @@ local function OnBankframeOpened()
 
     local charName = GetCharFullName()
 
-    local charBank = STORAGE_STATE.addon.db.account.characters[charName].bank
+    local charBank = STORAGE_STATE.db.account.characters[charName].bank
 
     if not charBank then return end
 
     charBank.items = bankItems
 
-    LOGGER:Debug("bank db updated")
+    JLibLog:Debug("bank db updated")
 end
 
 local function OnBankframeClosed() STORAGE_STATE.bankBagChanged = false end
@@ -56,24 +56,24 @@ local function OnBankframeClosed() STORAGE_STATE.bankBagChanged = false end
 local function OnBagUpdate(event, bagID)
     if bagID >= Enum.BagIndex.CharacterBankTab_1 and bagID <= Enum.BagIndex.CharacterBankTab_6 then
         STORAGE_STATE.bankBagChanged = true
-        LOGGER:Debug("bank change detected")
+        JLibLog:Debug("bank change detected")
     end
 end
 
-function InitStorage(addon)
-    LOGGER:Debug("init storage")
+function InitStorage(db, settings)
+    JLibLog:Debug("init storage")
 
-    STORAGE_STATE.addon = addon
+    STORAGE_STATE.db = db
 
-    addon:RegisterEvent("BANKFRAME_OPENED", OnBankframeOpened)
-    addon:RegisterEvent("BANKFRAME_CLOSED", OnBankframeClosed)
-    addon:RegisterEvent("BAG_UPDATE", OnBagUpdate)
-    addon:RegisterEvent("BAG_UPDATE_DELAYED", function()
-        LOGGER:Debug("updating storage data")
+    JLib:RegisterEvent("BANKFRAME_OPENED", OnBankframeOpened)
+    JLib:RegisterEvent("BANKFRAME_CLOSED", OnBankframeClosed)
+    JLib:RegisterEvent("BAG_UPDATE", OnBagUpdate)
+    JLib:RegisterEvent("BAG_UPDATE_DELAYED", function()
+        JLibLog:Debug("updating storage data")
 
         local fullName = GetCharFullName()
         ---@type banker.Character
-        local char = STORAGE_STATE.addon.db.account.characters[fullName]
+        local char = STORAGE_STATE.db.account.characters[fullName]
 
         char.inventory.items = ScanBags()
 
@@ -83,5 +83,5 @@ function InitStorage(addon)
         end
     end)
 
-    InitStorageUI(addon)
+    InitStorageUI(db, settings)
 end

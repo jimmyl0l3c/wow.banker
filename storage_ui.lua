@@ -2,7 +2,8 @@ local ROW_HEIGHT = 22
 local FRAME_NAME = "BankerStorageList"
 
 local STATE = {
-    addon = nil,
+    db = nil,
+    settings = nil,
     frame = nil,
     view = nil,
     data = nil,
@@ -15,8 +16,9 @@ local function PopulateNewDataProvider(data)
     STATE.view:SetDataProvider(provider)
 end
 
-function InitStorageUI(addon)
-    STATE.addon = addon
+function InitStorageUI(db, settings)
+    STATE.db = db
+    STATE.settings = settings
 
     local frame = CreateFrame("Frame", FRAME_NAME, UIParent, "BasicFrameTemplateWithInset")
     frame:SetSize(320, 420)
@@ -66,7 +68,7 @@ function InitStorageUI(addon)
 
             button:SetScript("OnClick", function(self)
                 if self.data and self.data.ref then
-                    LOGGER:Debug("item ref: %s", self.data.ref)
+                    JLibLog:Debug("item ref: %s", self.data.ref)
                     -- DevTools_Dump(self.data.ref)
 
                     if IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.data.ref) end
@@ -140,7 +142,7 @@ end
 local function FlattenStorageData(account)
     ---@type table<string, banker.StorageUI.SourcedItem>
     local data = {}
-    local anonymize = STATE.addon and STATE.addon.db.anonymizeNames
+    local anonymize = STATE.settings and STATE.settings.anonymizeNames
 
     if anonymize then ResetNameCounter() end
 
@@ -227,7 +229,7 @@ function ToggleStorageUI()
         return
     end
 
-    SetStorageUIData(STATE.addon.db.account)
+    SetStorageUIData(STATE.db.account)
 
     STATE.frame:Show()
 end

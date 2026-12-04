@@ -1,0 +1,79 @@
+local addonName, JLib = ...
+
+JLib._ready = false
+
+JLib.eventFrame = JLib.eventFrame or CreateFrame("Frame", "JLibEventFrame")
+JLib.eventHandlers = JLib.eventHandlers or {}
+JLib.registeredEvents = JLib.registeredEvents or {}
+
+JLib.addons = JLib.addons or {}
+
+JLib.eventFrame:SetScript("OnEvent", function(self, event, ...)
+    local handlers = JLib.eventHandlers[event]
+    if not handlers then return end
+
+    for _, handler in pairs(handlers) do
+        handler(event, ...)
+    end
+end)
+
+--- Register event handler.
+---@param event string event name
+---@param callback function event handler (first param is always the event name)
+---@param id string? handler ID
+function JLib:RegisterEvent(event, callback, id)
+    local handlerID = id or tostring(callback)
+
+    if not self.eventHandlers[event] then self.eventHandlers[event] = {} end
+
+    if not self.registeredEvents[event] then
+        self.eventFrame:RegisterEvent(event)
+        self.registeredEvents[event] = true
+    end
+
+    self.eventHandlers[event][handlerID] = callback
+end
+
+--- Register OnInit callback (on ADDON_LOADED).
+---@param callback function
+---@param name string addon name
+function JLib:OnInit(callback, name)
+    return self:RegisterEvent("ADDON_LOADED", function(_, addon)
+        if addon ~= name then return end
+        callback()
+    end, name .. ".Init")
+end
+
+JLib:RegisterEvent("ADDON_LOADED", function(_, addon)
+    if addon ~= addonName then return end
+
+    JLibLog:Info("Initializing %s", addon)
+
+    JLibLog:Init()
+end, "JLib.Init")
+
+--- Initialize addon declaratively.
+---@param opts jlib.AddonOpts
+function JLib:Addon(opts)
+    if JLib.addons[opts.name] then return end
+
+    JLib.addons[opts.name] = opts
+
+    self:OnInit(function()
+        if opts.db then
+            JLibDB:MigrateFromRGX(opts.db.name)
+
+            JLibDB:Init(opts.db.name, opts.db.defaults, opts.db.migrations)
+        end
+
+        if opts.onInit then opts.onInit() end
+    end, opts.name)
+
+    if opts.events then
+        for eventName, callback in pairs(opts.events) do
+            self:RegisterEvent(eventName, callback, opts.name .. "." .. eventName)
+        end
+    end
+end
+
+_G.JLib = JLib

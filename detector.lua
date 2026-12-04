@@ -1,5 +1,5 @@
 DETECTOR_STATE = {
-    addon = nil,
+    db = nil,
     trainerOpen = false,
     merchantOpen = false,
     auctionOpen = false,
@@ -73,8 +73,8 @@ local function OnChatMsgMoney(
 
     local total = ParseCoinText(text)
 
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, total, BankerGoldCategory.Loot)
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, -total, GetGoldCategory())
+    UpdateGoldDiff(DETECTOR_STATE.db, total, BankerGoldCategory.Loot)
+    UpdateGoldDiff(DETECTOR_STATE.db, -total, GetGoldCategory())
 end
 
 --- MAIL_INBOX_UPDATE handler
@@ -96,8 +96,8 @@ local function OnMailInboxUpdate()
         end
     end
 
-    LOGGER:Debug("pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
-    LOGGER:Debug("pending mail income: %s", SerializeTable(DETECTOR_STATE.pendingMailIncome))
+    JLibLog:Debug("pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
+    JLibLog:Debug("pending mail income: %s", SerializeTable(DETECTOR_STATE.pendingMailIncome))
 end
 
 --- CLOSE_INBOX_ITEM handler
@@ -110,15 +110,15 @@ local function OnCloseInboxItem(event, mailIndex)
     local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(mailIndex)
 
     if nonAuctionMoney then
-        UpdateGoldDiff(DETECTOR_STATE.addon.db, nonAuctionMoney, BankerGoldCategory.Mail)
-        UpdateGoldDiff(DETECTOR_STATE.addon.db, -nonAuctionMoney, BankerGoldCategory.Unknown)
+        UpdateGoldDiff(DETECTOR_STATE.db, nonAuctionMoney, BankerGoldCategory.Mail)
+        UpdateGoldDiff(DETECTOR_STATE.db, -nonAuctionMoney, BankerGoldCategory.Unknown)
         return
     end
 
     if not auctionMoney then return end
 
     if not string.find(sender, ".* Auction House$") then
-        LOGGER:Error(
+        JLibLog:Error(
             "expected mail from auction, got: %s",
             SerializeTable({
                 sender = sender,
@@ -128,8 +128,8 @@ local function OnCloseInboxItem(event, mailIndex)
         return
     end
 
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, auctionMoney, BankerGoldCategory.Auction)
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, -auctionMoney, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(DETECTOR_STATE.db, auctionMoney, BankerGoldCategory.Auction)
+    UpdateGoldDiff(DETECTOR_STATE.db, -auctionMoney, BankerGoldCategory.Unknown)
 end
 
 --- MAIL_CLOSED handler
@@ -146,8 +146,8 @@ end
 local function OnQuestTurnedIn(event, questID, xpReward, moneyReward)
     if moneyReward <= 0 then return end
 
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, moneyReward, BankerGoldCategory.Quests)
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, -moneyReward, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(DETECTOR_STATE.db, moneyReward, BankerGoldCategory.Quests)
+    UpdateGoldDiff(DETECTOR_STATE.db, -moneyReward, BankerGoldCategory.Unknown)
 end
 
 --- Capture mail that is being sent.
@@ -171,12 +171,12 @@ hooksecurefunc("SendMail", CaptureMail)
 local function OnMailSendSuccess(event)
     if not DETECTOR_STATE.pendingMail then return end
 
-    LOGGER:Info("pending mail: %s", SerializeTable(DETECTOR_STATE.pendingMail))
+    JLibLog:Info("pending mail: %s", SerializeTable(DETECTOR_STATE.pendingMail))
 
     local total = DETECTOR_STATE.pendingMail.price
 
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, -total, BankerGoldCategory.Mail)
-    UpdateGoldDiff(DETECTOR_STATE.addon.db, total, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(DETECTOR_STATE.db, -total, BankerGoldCategory.Mail)
+    UpdateGoldDiff(DETECTOR_STATE.db, total, BankerGoldCategory.Unknown)
 
     DETECTOR_STATE.pendingMail = nil
 end
@@ -185,29 +185,29 @@ end
 ---@param event string event name
 local function OnMailFailed(event) DETECTOR_STATE.pendingMail = nil end
 
-function InitProfDetector(addon)
-    LOGGER:Debug("init detector")
+function InitProfDetector(db)
+    JLibLog:Debug("init detector")
 
-    DETECTOR_STATE.addon = addon
+    DETECTOR_STATE.db = db
 
-    addon:RegisterEvent("TRAINER_SHOW", OnTrainerShow)
-    addon:RegisterEvent("TRAINER_CLOSED", OnTrainerClosed)
+    JLib:RegisterEvent("TRAINER_SHOW", OnTrainerShow)
+    JLib:RegisterEvent("TRAINER_CLOSED", OnTrainerClosed)
 
-    addon:RegisterEvent("MERCHANT_SHOW", OnMerchantShow)
-    addon:RegisterEvent("MERCHANT_CLOSED", OnMerchantClosed)
+    JLib:RegisterEvent("MERCHANT_SHOW", OnMerchantShow)
+    JLib:RegisterEvent("MERCHANT_CLOSED", OnMerchantClosed)
 
-    addon:RegisterEvent("CHAT_MSG_MONEY", OnChatMsgMoney)
+    JLib:RegisterEvent("CHAT_MSG_MONEY", OnChatMsgMoney)
 
-    addon:RegisterEvent("QUEST_TURNED_IN", OnQuestTurnedIn)
+    JLib:RegisterEvent("QUEST_TURNED_IN", OnQuestTurnedIn)
 
-    addon:RegisterEvent("AUCTION_HOUSE_SHOW", OnAuctionShow)
-    addon:RegisterEvent("AUCTION_HOUSE_CLOSED", OnAuctionClosed)
-    addon:RegisterEvent("MAIL_INBOX_UPDATE", OnMailInboxUpdate)
-    addon:RegisterEvent("CLOSE_INBOX_ITEM", OnCloseInboxItem)
-    addon:RegisterEvent("MAIL_CLOSED", OnMailClosed)
+    JLib:RegisterEvent("AUCTION_HOUSE_SHOW", OnAuctionShow)
+    JLib:RegisterEvent("AUCTION_HOUSE_CLOSED", OnAuctionClosed)
+    JLib:RegisterEvent("MAIL_INBOX_UPDATE", OnMailInboxUpdate)
+    JLib:RegisterEvent("CLOSE_INBOX_ITEM", OnCloseInboxItem)
+    JLib:RegisterEvent("MAIL_CLOSED", OnMailClosed)
 
-    addon:RegisterEvent("MAIL_SEND_SUCCESS", OnMailSendSuccess)
-    addon:RegisterEvent("MAIL_FAILED", OnMailFailed)
+    JLib:RegisterEvent("MAIL_SEND_SUCCESS", OnMailSendSuccess)
+    JLib:RegisterEvent("MAIL_FAILED", OnMailFailed)
 end
 
 function GetGoldCategory()

@@ -1,0 +1,152 @@
+local addonName, _ = ...
+
+JLibLog = {
+    dbName = "BankerLogs",
+    ctx = {},
+    retention = 60 * 60 * 24 * 3,
+    ready = false,
+}
+
+---@enum jlib.Log.Level
+JLibLog.Level = {
+    Debug = "DEBU",
+    Info = "INFO",
+    Warn = "WARN",
+    Error = "ERRO",
+    Fatal = "FATA",
+}
+
+--- Format log level.
+---@param level jlib.Log.Level
+---@return string
+local function formatLogLevel(level)
+    local color = nil
+
+    if level == JLibLog.Level.Error then
+        color = "eb6f92"
+    elseif level == JLibLog.Level.Fatal then
+        color = "c4a7e7"
+    elseif level == JLibLog.Level.Warn then
+        color = "f6c177"
+    elseif level == JLibLog.Level.Info then
+        color = "31748f"
+    elseif level == JLibLog.Level.Debug then
+        color = "908caa"
+    end
+
+    if color then return string.format("|cff%s%s|r", color, level) end
+    return level
+end
+
+--- Create a shallow copy of a table.
+---@param tbl table<string, any>
+---@return table<string, any>
+local function shallowCopy(tbl)
+    local cp = {}
+
+    for key, value in pairs(tbl) do
+        cp[key] = value
+    end
+
+    return cp
+end
+
+--- Log using DLAPI
+---@param record jlib.Log.Record
+local function logUsingDLAPI(sessionName, record)
+    if not DLAPI then return end
+
+    DLAPI.DebugLog(
+        JLibLog:AddonName() .. " - " .. sessionName,
+        "[%s] [%s]: %s",
+        record.timestamp,
+        formatLogLevel(record.level),
+        record.message
+    )
+end
+
+--- Get the addon name.
+---@return string
+function JLibLog:AddonName() return JLibLog.ctx.addonName or addonName or "JLibLog" end
+
+-- TODO: have logs export
+
+function JLibLog:Init()
+    if not _G[self.dbName] then
+        ---@type jlib.Log.DB
+        _G[self.dbName] = { logs = {} }
+    end
+
+    ---@type jlib.Log.DB
+    local db = _G[self.dbName]
+
+    if not db.logs then db.logs = {} end
+
+    self.ready = true
+
+    JLibLog:CleanLogs()
+
+    if DLAPI then
+        for key, records in pairs(db.logs) do
+            for _, record in ipairs(records) do
+                logUsingDLAPI(key, record)
+            end
+        end
+    end
+end
+
+function JLibLog:CleanLogs()
+    local now = time()
+
+    ---@type jlib.Log.DB
+    local db = _G[self.dbName]
+
+    for key in pairs(db.logs) do
+        local yearStr, monthStr, dayStr = string.split("-", key)
+
+        local year, month, day = tonumber(yearStr), tonumber(monthStr), tonumber(dayStr)
+
+        if year and month and day then
+            local t = time({ year = 2000 + year, month = month, day = day })
+
+            if difftime(now, t) > self.retention then db.logs[key] = nil end
+        end
+    end
+end
+
+--- Log a message using a specified log level.
+---@param level jlib.Log.Level
+---@param msg string
+---@vararg any
+function JLibLog:Log(level, msg, ...)
+    local timestamp = time()
+    local sessionName = tostring(date("%y-%m-%d", timestamp))
+
+    ---@type jlib.Log.Record
+    local record = {
+        timestamp = tostring(date("%y-%m-%d %H:%M:%S", timestamp)),
+        level = level,
+        message = string.format(msg, ...),
+        ctx = shallowCopy(self.ctx),
+    }
+
+    logUsingDLAPI(sessionName, record)
+
+    if not self.ready then
+        print(string.format("%s: [%s] %s", self:AddonName(), formatLogLevel(record.level), record.message))
+        return
+    end
+
+    ---@type jlib.Log.DB
+    local db = _G[self.dbName]
+
+    if not db.logs[sessionName] then db.logs[sessionName] = {} end
+
+    table.insert(db.logs[sessionName], record)
+end
+
+function JLibLog:Debug(msg, ...) self:Log(JLibLog.Level.Debug, msg, ...) end
+function JLibLog:Info(msg, ...) self:Log(JLibLog.Level.Info, msg, ...) end
+function JLibLog:Warn(msg, ...) self:Log(JLibLog.Level.Warn, msg, ...) end
+function JLibLog:Error(msg, ...) self:Log(JLibLog.Level.Error, msg, ...) end
+function JLibLog:Fatal(msg, ...) self:Log(JLibLog.Level.Fatal, msg, ...) end

@@ -6,12 +6,12 @@ function ParseCoinText(text)
 
     for part in string.gmatch(text, "%d+ %a+") do
         local n, orderName = string.split(" ", part, 2)
-        local order = MoneyOrderOfMagnitude[orderName]
+        local order = JLibEnum.MoneyOrderOfMagnitude[orderName]
 
         if order ~= nil then
             total = total + tonumber(n) * order
         else
-            LOGGER:Error("Unknown coin order name: %s", orderName)
+            JLibLog:Error("Unknown coin order name: %s", orderName)
         end
     end
 
@@ -55,7 +55,7 @@ function UpdateGoldDiff(db, diff, category)
 
     if session.diff[category] == 0 then session.diff[category] = nil end
 
-    LOGGER:Info(
+    JLibLog:Info(
         "money diff updated: %s (%s, total: %s)",
         tostring(category),
         tostring(diff),
