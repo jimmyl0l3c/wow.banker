@@ -2,7 +2,7 @@ JLibSettings = JLibSettings or {}
 
 local function OnSettingChanged(setting, value)
     -- setting.variableKey
-    JLibLog:Debug("Setting changed: %s=%s", setting:GetVariable(), value)
+    JLibLog:Debug("Setting changed: %s=%s", setting:GetVariable(), tostring(value))
 end
 
 --- Register addon settings.
