@@ -1,5 +1,10 @@
 local addonName, Banker = ...
 
+function Banker_OnAddonCompartmentClick()
+    if not JLibSettings or not JLibSettings.category then return end
+    Settings.OpenToCategory(JLibSettings.category:GetID())
+end
+
 JLib:Addon({
     name = addonName,
     db = {
@@ -109,11 +114,3 @@ JLib:Addon({
         end,
     },
 })
-
--- TODO: add settings
---     options = {
---         General = {
---             { toggle = "enableStorage", label = "Enable Storage feature" },
---             { toggle = "anonymizeNames", label = "Replace character names" },
---         },
---     },
