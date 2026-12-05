@@ -4,6 +4,7 @@ BankerDefaults = {
     settings = {
         enableStorage = false,
         anonymizeNames = false,
+        showSessionByChar = true,
     },
     data = {
         ---@type banker.Account

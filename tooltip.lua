@@ -40,6 +40,9 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
     moneyFrame:EnableMouse(true)
 
     moneyFrame:HookScript("OnEnter", function(self)
+        local settings = JLibDB.db and JLibDB.db.settings
+        local showSessionByChar = settings and settings.showSessionByChar
+
         GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
         GameTooltip:ClearLines()
 
@@ -66,51 +69,53 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
 
         GameTooltip:AddLine(DIVIDER)
 
-        GameTooltip:AddLine("Session", 1, 0.82, 0)
+        if showSessionByChar then
+            GameTooltip:AddLine("Session", 1, 0.82, 0)
 
-        local diff_sum = 0
+            local diff_sum = 0
 
-        if anonymize_names then ResetNameCounter() end
+            if anonymize_names then ResetNameCounter() end
 
-        for name, char in pairs(account.characters) do
-            local session_diff = 0
+            for name, char in pairs(account.characters) do
+                local session_diff = 0
 
-            if char.sessions[session_name] then
-                session_diff = char.sessions[session_name].total_diff
+                if char.sessions[session_name] then
+                    session_diff = char.sessions[session_name].total_diff
 
-                local sign, abs_diff, diff_col = formatMoney(session_diff)
+                    local sign, abs_diff, diff_col = formatMoney(session_diff)
 
-                if anonymize_names then name = AnonymizeName() end
+                    if anonymize_names then name = AnonymizeName() end
 
-                GameTooltip:AddDoubleLine(
-                    name,
-                    sign .. GetMoneyString(abs_diff),
-                    1,
-                    1,
-                    1,
-                    diff_col.r,
-                    diff_col.g,
-                    diff_col.b
-                )
+                    GameTooltip:AddDoubleLine(
+                        name,
+                        sign .. GetMoneyString(abs_diff),
+                        1,
+                        1,
+                        1,
+                        diff_col.r,
+                        diff_col.g,
+                        diff_col.b
+                    )
+                end
+
+                diff_sum = diff_sum + session_diff
             end
 
-            diff_sum = diff_sum + session_diff
+            local sum_sign, abs_sum, sum_diff_col = formatMoney(diff_sum)
+
+            GameTooltip:AddDoubleLine(
+                "Sum",
+                sum_sign .. GetMoneyString(abs_sum),
+                1,
+                0.82,
+                0,
+                sum_diff_col.r,
+                sum_diff_col.g,
+                sum_diff_col.b
+            )
+
+            GameTooltip:AddLine(DIVIDER)
         end
-
-        local sum_sign, abs_sum, sum_diff_col = formatMoney(diff_sum)
-
-        GameTooltip:AddDoubleLine(
-            "Sum",
-            sum_sign .. GetMoneyString(abs_sum),
-            1,
-            0.82,
-            0,
-            sum_diff_col.r,
-            sum_diff_col.g,
-            sum_diff_col.b
-        )
-
-        GameTooltip:AddLine(DIVIDER)
 
         GameTooltip:AddLine("Session by category", 1, 0.82, 0)
 

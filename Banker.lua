@@ -20,6 +20,12 @@ JLib:Addon({
             type = JLibEnum.SettingsFieldType.Bool,
             tooltip = "Replace names for screenshot purposes.",
         },
+        {
+            label = "Show session by char",
+            key = "showSessionByChar",
+            type = JLibEnum.SettingsFieldType.Bool,
+            tooltip = "Show session summary by character.",
+        },
     },
     onInit = function()
         local db = JLibDB.db.data
