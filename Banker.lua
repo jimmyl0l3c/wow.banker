@@ -26,6 +26,12 @@ JLib:Addon({
             type = JLibEnum.SettingsFieldType.Bool,
             tooltip = "Show session summary by character.",
         },
+        {
+            label = "Global session by category",
+            key = "globalSessionCategory",
+            type = JLibEnum.SettingsFieldType.Bool,
+            tooltip = "Calculate session by category across all characters.",
+        },
     },
     onInit = function()
         local db = JLibDB.db.data

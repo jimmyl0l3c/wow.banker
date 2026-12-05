@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Banker
 ## Author: Filip Joska
-## Version: 0.7.0
+## Version: 0.8.0
 ## OptionalDeps: _DebugLog
 ## SavedVariables: BankerDB, BankerLogs
 

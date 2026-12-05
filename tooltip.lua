@@ -42,6 +42,7 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
     moneyFrame:HookScript("OnEnter", function(self)
         local settings = JLibDB.db and JLibDB.db.settings
         local showSessionByChar = settings and settings.showSessionByChar
+        local globalSessionCategory = settings and settings.globalSessionCategory
 
         GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
         GameTooltip:ClearLines()
@@ -56,6 +57,8 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
 
         if anonymize_names then ResetNameCounter() end
 
+        local globalSession = {}
+
         for name, char in pairs(account.characters) do
             local gold = GetMoneyString(char.wallet[BankerCurrency.Gold])
             sum = sum + char.wallet[BankerCurrency.Gold]
@@ -63,6 +66,12 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
             if anonymize_names then name = AnonymizeName() end
 
             GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
+
+            if globalSessionCategory and char.sessions[session_name] then
+                for key, value in pairs(char.sessions[session_name].diff) do
+                    globalSession[key] = (globalSession[key] or 0) + value
+                end
+            end
         end
 
         GameTooltip:AddDoubleLine("Sum", GetMoneyString(sum), 1, 0.82, 0, 1, 0.82, 0)
@@ -119,11 +128,14 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
 
         GameTooltip:AddLine("Session by category", 1, 0.82, 0)
 
-        for _, category in ipairs(GoldCategoryOrder) do
-            local d = session.diff[category]
+        local total_diff = 0
 
-            if d then
+        for _, category in ipairs(GoldCategoryOrder) do
+            local d = globalSessionCategory and globalSession[category] or session.diff[category]
+
+            if d and d ~= 0 then
                 local sign, abs_diff, diff_col = formatMoney(d)
+                total_diff = total_diff + d
 
                 GameTooltip:AddDoubleLine(
                     category,
@@ -138,7 +150,7 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
             end
         end
 
-        local sign, abs_diff, diff_col = formatMoney(session.total_diff)
+        local sign, abs_diff, diff_col = formatMoney(total_diff)
 
         GameTooltip:AddDoubleLine(
             "Sum",

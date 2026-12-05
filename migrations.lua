@@ -5,6 +5,7 @@ BankerDefaults = {
         enableStorage = false,
         anonymizeNames = false,
         showSessionByChar = true,
+        globalSessionCategory = true,
     },
     data = {
         ---@type banker.Account
