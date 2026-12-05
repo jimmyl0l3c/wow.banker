@@ -68,13 +68,24 @@ function JLib:Addon(opts)
     self:OnInit(function()
         JLibLog:Info("Initializing %s.", opts.name)
 
+        local db = nil
+
         if opts.db then
             JLibDB:MigrateFromRGX(opts.db.name)
 
-            JLibDB:Init(opts.db.name, opts.db.defaults, opts.db.migrations)
+            db = JLibDB:Init(opts.db.name, opts.db.defaults, opts.db.migrations)
         end
 
         if opts.onInit then opts.onInit() end
+
+        if opts.db and opts.settings then
+            JLibSettings:RegisterSettings({
+                addonName = opts.name,
+                db = db,
+                fields = opts.settings,
+                defaults = opts.db.defaults,
+            })
+        end
     end, opts.name)
 
     if opts.events then

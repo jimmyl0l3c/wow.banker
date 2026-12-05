@@ -12,6 +12,7 @@ core/gzip.lua
 core/encoding.lua
 core/logger.lua
 core/database.lua
+core/settings.lua
 core/addon.lua
 
 debug.lua

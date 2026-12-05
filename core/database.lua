@@ -4,6 +4,7 @@ JLibDB = {}
 ---@param dbName string
 ---@param defaults jlib.Database.Defaults
 ---@param migrationOpts jlib.Database.MigrationOpts
+---@return jlib.Database.SavedVariables
 function JLibDB:Init(dbName, defaults, migrationOpts)
     JLibLog:Info("Initializing database %s.", dbName)
 
@@ -21,6 +22,8 @@ function JLibDB:Init(dbName, defaults, migrationOpts)
     self.db = db
 
     JLibLog:Info("Database %s initialized.", dbName)
+
+    return self.db
 end
 
 --- Run unapplied data migrations.

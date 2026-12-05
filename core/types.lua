@@ -3,6 +3,7 @@
 ---@field db jlib.Database.InitOpts?
 ---@field onInit function?
 ---@field events table<string, function>?
+---@field settings jlib.Settings.Field[]?
 
 ---@class jlib.Database.InitOpts
 ---@field name string
@@ -33,3 +34,16 @@
 ---@field level jlib.Log.Level
 ---@field message string
 ---@field ctx table<string, string|number|boolean>
+
+---@class jlib.Settings.RegisterOpts
+---@field addonName string
+---@field db jlib.Database.SavedVariables
+---@field defaults table<string, any>?
+---@field fields jlib.Settings.Field[]
+
+---@class jlib.Settings.Field
+---@field label string
+---@field key string
+---@field type jlib.Enum.SettingsFieldType
+---@field tooltip string?
+---@field onUpdate function?

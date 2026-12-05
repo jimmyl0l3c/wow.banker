@@ -7,6 +7,20 @@ JLib:Addon({
         migrations = BankerMigrations,
         defaults = BankerDefaults,
     },
+    settings = {
+        {
+            label = "Enable Storage feature",
+            key = "enableStorage",
+            type = JLibEnum.SettingsFieldType.Bool,
+            tooltip = "Enable the experimental storage feature.",
+        },
+        {
+            label = "Replace character names",
+            key = "anonymizeNames",
+            type = JLibEnum.SettingsFieldType.Bool,
+            tooltip = "Replace names for screenshot purposes.",
+        },
+    },
     onInit = function()
         local db = JLibDB.db.data
 

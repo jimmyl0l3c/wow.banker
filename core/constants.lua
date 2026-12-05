@@ -6,3 +6,8 @@ JLibEnum.MoneyOrderOfMagnitude = {
     Silver = 100,
     Gold = 10000,
 }
+
+---@enum jlib.Enum.SettingsFieldType
+JLibEnum.SettingsFieldType = {
+    Bool = "boolean",
+}
