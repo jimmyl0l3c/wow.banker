@@ -21,8 +21,10 @@ function ScanBags()
 end
 
 --- Scan character's bank and returns the contents.
----@return table<string, number> items Map of hyperlinks of items and their count.
+---@return table<string, number>? items Map of hyperlinks of items and their count.
 function ScanBank()
+    if not C_Bank.CanViewBank(Enum.BankType.Character) then return nil end
+
     local items = {}
 
     for tab = Enum.BagIndex.CharacterBankTab_1, Enum.BagIndex.CharacterBankTab_6 do
@@ -39,6 +41,8 @@ end
 
 local function OnBankframeOpened()
     local bankItems = ScanBank()
+
+    if bankItems == nil then return end
 
     local charName = GetCharFullName()
 
@@ -78,7 +82,11 @@ function InitStorage(db, settings)
         char.inventory.items = ScanBags()
 
         if STORAGE_STATE.bankBagChanged then
-            char.bank.items = ScanBank()
+            local bankItems = ScanBank()
+            if bankItems ~= nil then
+                char.bank.items = bankItems
+                JLibLog:Debug("bank db updated")
+            end
             STORAGE_STATE.bankBagChanged = false
         end
     end)
