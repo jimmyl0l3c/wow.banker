@@ -81,7 +81,6 @@ JLib:Addon({
         end
 
         local char = db.account.characters[fullName]
-        local session = char.sessions[session_name]
 
         JLibLog:Debug({}, "registering events")
 
@@ -102,7 +101,7 @@ JLib:Addon({
 
         local moneyFrame = ContainerFrameCombinedBags and ContainerFrameCombinedBags.MoneyFrame
 
-        AttachGoldTooltip(moneyFrame, db.account, session, session_name, JLibDB.db.settings.anonymizeNames)
+        AttachGoldTooltip(moneyFrame, db.account, fullName)
 
         if JLibDB.db.settings.enableStorage then AttachStorageButton(moneyFrame) end
     end,

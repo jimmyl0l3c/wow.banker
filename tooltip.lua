@@ -30,19 +30,21 @@ end
 --- Attach gold tooltip to a frame.
 ---@param moneyFrame any UI frame
 ---@param account banker.Account user account
----@param session banker.Session current user session
----@param session_name string name of the current user sesion
----@param anonymize_names boolean if true, replaces character names with random names
-function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize_names)
+---@param charName string Current character's name
+function AttachGoldTooltip(moneyFrame, account, charName)
     if not moneyFrame or moneyFrame.goldTooltipHooked then return end
     moneyFrame.goldTooltipHooked = true
 
     moneyFrame:EnableMouse(true)
 
     moneyFrame:HookScript("OnEnter", function(self)
+        local sessionName = GetSessionName()
+
+        ---@type banker.Settings
         local settings = JLibDB.db and JLibDB.db.settings
         local showSessionByChar = settings and settings.showSessionByChar
         local globalSessionCategory = settings and settings.globalSessionCategory
+        local anonymizeNames = settings and settings.anonymizeNames
 
         GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
         GameTooltip:ClearLines()
@@ -55,7 +57,7 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
 
         local sum = 0
 
-        if anonymize_names then ResetNameCounter() end
+        if anonymizeNames then ResetNameCounter() end
 
         local globalSession = {}
 
@@ -63,12 +65,12 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
             local gold = GetMoneyString(char.wallet[BankerCurrency.Gold])
             sum = sum + char.wallet[BankerCurrency.Gold]
 
-            if anonymize_names then name = AnonymizeName() end
+            if anonymizeNames then name = AnonymizeName() end
 
             GameTooltip:AddDoubleLine(name, gold, 1, 1, 1, 1, 1, 1)
 
-            if globalSessionCategory and char.sessions[session_name] then
-                for key, value in pairs(char.sessions[session_name].diff) do
+            if globalSessionCategory and char.sessions[sessionName] then
+                for key, value in pairs(char.sessions[sessionName].diff) do
                     globalSession[key] = (globalSession[key] or 0) + value
                 end
             end
@@ -83,17 +85,17 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
 
             local diff_sum = 0
 
-            if anonymize_names then ResetNameCounter() end
+            if anonymizeNames then ResetNameCounter() end
 
             for name, char in pairs(account.characters) do
                 local session_diff = 0
 
-                if char.sessions[session_name] then
-                    session_diff = char.sessions[session_name].total_diff
+                if char.sessions[sessionName] then
+                    session_diff = char.sessions[sessionName].total_diff
 
                     local sign, abs_diff, diff_col = formatMoney(session_diff)
 
-                    if anonymize_names then name = AnonymizeName() end
+                    if anonymizeNames then name = AnonymizeName() end
 
                     GameTooltip:AddDoubleLine(
                         name,
@@ -129,6 +131,7 @@ function AttachGoldTooltip(moneyFrame, account, session, session_name, anonymize
         GameTooltip:AddLine("Session by category", 1, 0.82, 0)
 
         local total_diff = 0
+        local session = account.characters[charName].sessions[sessionName]
 
         for _, category in ipairs(GoldCategoryOrder) do
             local d = globalSessionCategory and globalSession[category] or session.diff[category]
