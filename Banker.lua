@@ -42,7 +42,7 @@ JLib:Addon({
         local db = JLibDB.db.data
 
         if not db.account then
-            JLibLog:Info("init account db")
+            JLibLog:Info({}, "init account db")
 
             ---@type banker.Account
             db.account = { characters = {} }
@@ -51,7 +51,7 @@ JLib:Addon({
         local fullName = GetCharFullName()
 
         if not db.account.characters[fullName] then
-            JLibLog:Info("init character db: %s", fullName)
+            JLibLog:Info({}, "init character db: %s", fullName)
 
             db.account.characters[fullName] = {
                 wallet = {
@@ -75,7 +75,7 @@ JLib:Addon({
         local session_name = GetSessionName()
 
         if not db.account.characters[fullName].sessions[session_name] then
-            JLibLog:Info("init session: %s", session_name)
+            JLibLog:Info({}, "init session: %s", session_name)
 
             db.account.characters[fullName].sessions[session_name] = InitSession()
         end
@@ -83,15 +83,17 @@ JLib:Addon({
         local char = db.account.characters[fullName]
         local session = char.sessions[session_name]
 
-        JLibLog:Debug("registering events")
+        JLibLog:Debug({}, "registering events")
 
-        JLib:RegisterEvent("PLAYER_MONEY", function()
+        JLib:RegisterEvent("PLAYER_MONEY", function(event)
             local new_value = GetMoney()
             local diff = new_value - char.wallet[BankerCurrency.Gold]
 
             char.wallet[BankerCurrency.Gold] = new_value
 
-            UpdateGoldDiff(db, diff, GetGoldCategory())
+            local ctx = { ["source"] = event }
+
+            UpdateGoldDiff(ctx, db, diff, GetGoldCategory())
         end)
 
         InitProfDetector(db)
@@ -105,12 +107,18 @@ JLib:Addon({
         if JLibDB.db.settings.enableStorage then AttachStorageButton(moneyFrame) end
     end,
     events = {
-        ["PLAYER_ENTERING_WORLD"] = function(_, isInitialLogin, isReloadingUI)
+        ["PLAYER_ENTERING_WORLD"] = function(event, isInitialLogin, isReloadingUI)
             local fullName = GetCharFullName()
             local char = JLibDB.db.data.account.characters[fullName]
 
+            local ctx = {
+                ["source"] = event,
+                ["isInitialLogin"] = isInitialLogin,
+                ["isReloadingUI"] = isReloadingUI,
+            }
+
             char.wallet[BankerCurrency.Gold] = GetMoney()
-            if JLibDB.db.settings.enableStorage then char.inventory.items = ScanBags() end
+            if JLibDB.db.settings.enableStorage then char.inventory.items = ScanBags(ctx) end
         end,
     },
 })

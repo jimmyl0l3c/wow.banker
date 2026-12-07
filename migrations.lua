@@ -1,18 +1,21 @@
 ---@diagnostic disable: inject-field
 
+---@type jlib.Database.Defaults
 BankerDefaults = {
+    ---@type banker.Settings
     settings = {
         enableStorage = false,
         anonymizeNames = false,
         showSessionByChar = true,
         globalSessionCategory = true,
     },
+    ---@type banker.Database
     data = {
-        ---@type banker.Account
         account = { characters = {} },
     },
 }
 
+---@type jlib.Database.MigrationOpts
 BankerMigrations = {
     dataVersion = 3,
     migrations = {

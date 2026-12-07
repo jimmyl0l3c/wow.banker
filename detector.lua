@@ -1,33 +1,48 @@
-DETECTOR_STATE = {
+---@class banker.State.DetectorPendingMail
+---@field recipient string
+---@field subject string
+---@field price number
+---@field money number?
+---@field cod number
+
+---@class banker.State.DetectorCtx
+---@field trainerOpen boolean
+---@field merchantOpen boolean
+---@field auctionOpen boolean
+---@field pendingAuctions table<number, number>
+---@field pendingMailIncome table<number, number>
+---@field pendingMail banker.State.DetectorPendingMail?
+
+---@class banker.State.Detector
+---@field db banker.Database?
+---@field ctx banker.State.DetectorCtx
+local Detector = {
     db = nil,
-    trainerOpen = false,
-    merchantOpen = false,
-    auctionOpen = false,
-    pendingAuctions = {},
-    pendingMailIncome = {},
-    pendingMail = nil,
+    ctx = {
+        trainerOpen = false,
+        merchantOpen = false,
+        auctionOpen = false,
+        pendingAuctions = {},
+        pendingMailIncome = {},
+        pendingMail = nil,
+    },
 }
 
 --- TRAINER_SHOW handler
-local function OnTrainerShow() DETECTOR_STATE.trainerOpen = true end
-
+local function OnTrainerShow(_) Detector.ctx.trainerOpen = true end
 --- TRAINER_CLOSED handler
-local function OnTrainerClosed() DETECTOR_STATE.trainerOpen = false end
-
+local function OnTrainerClosed(_) Detector.ctx.trainerOpen = false end
 --- MERCHANT_SHOW handler
-local function OnMerchantShow() DETECTOR_STATE.merchantOpen = true end
-
+local function OnMerchantShow(_) Detector.ctx.merchantOpen = true end
 --- MERCHANT_CLOSED handler
-local function OnMerchantClosed() DETECTOR_STATE.merchantOpen = false end
-
+local function OnMerchantClosed(_) Detector.ctx.merchantOpen = false end
 --- AUCTION_HOUSE_SHOW handler
-local function OnAuctionShow() DETECTOR_STATE.auctionOpen = true end
-
+local function OnAuctionShow(_) Detector.ctx.auctionOpen = true end
 --- AUCTION_HOUSE_CLOSED handler
-local function OnAuctionClosed() DETECTOR_STATE.auctionOpen = false end
+local function OnAuctionClosed(_) Detector.ctx.auctionOpen = false end
 
 --- CHAT_MSG_MONEY handler (fired when uni loots money)
----@param event string event name, should be "CHAT_MSG_MONEY"
+---@param event string
 ---@param text string e.g. "You loot 4 Copper"
 ---@param playerName string Name of the user that initiated the chat message.
 ---@param languageName string Localized name of the language if applicable, e.g. "Common" or "Thalassian"
@@ -37,15 +52,6 @@ local function OnAuctionClosed() DETECTOR_STATE.auctionOpen = false end
 ---@param zoneChannelID number The static ID of the zone channel, e.g. 1 for General, 2 for Trade and 22 for LocalDefense.
 ---@param channelIndex number Channel index, this usually is related to the order in which you joined each channel.
 ---@param channelBaseName string Channel name without the number, e.g. "Trade - City"
----@param languageID number LanguageID
----@param lineID number Unique chat lineID, can be passed to PlayerLocation:CreateFromChatLineID()
----@param guid number Sender's Unit GUID.
----@param bnSenderID number ID of the Battle.net friend.
----@param isMobile boolean If the sender is using the Blizzard Battle.net Mobile app.
----@param isSubtitle boolean
----@param hideSenderInLetterbox boolean Whether this chat message is meant to show in the CinematicFrame only.
----@param supressRaidIcons boolean
----@param discordInfo boolean
 local function OnChatMsgMoney(
     event,
     text,
@@ -56,16 +62,7 @@ local function OnChatMsgMoney(
     specialFlags,
     zoneChannelID,
     channelIndex,
-    channelBaseName,
-    languageID,
-    lineID,
-    guid,
-    bnSenderID,
-    isMobile,
-    isSubtitle,
-    hideSenderInLetterbox,
-    supressRaidIcons,
-    discordInfo
+    channelBaseName
 )
     local isLoot = string.startswith(text, "You loot") or string.startswith(text, "Your share of the loot is")
 
@@ -73,14 +70,19 @@ local function OnChatMsgMoney(
 
     local total = ParseCoinText(text)
 
-    UpdateGoldDiff(DETECTOR_STATE.db, total, BankerGoldCategory.Loot)
-    UpdateGoldDiff(DETECTOR_STATE.db, -total, GetGoldCategory())
+    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
+    ctx["lootMsg"] = text
+    ctx["source"] = event
+
+    UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Loot)
+    UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory())
 end
 
 --- MAIL_INBOX_UPDATE handler
-local function OnMailInboxUpdate()
-    DETECTOR_STATE.pendingAuctions = {}
-    DETECTOR_STATE.pendingMailIncome = {}
+---@param event string
+local function OnMailInboxUpdate(event)
+    Detector.ctx.pendingAuctions = {}
+    Detector.ctx.pendingMailIncome = {}
 
     local numItems, totalItems = GetInboxNumItems()
 
@@ -88,30 +90,46 @@ local function OnMailInboxUpdate()
 
     for i = 1, numItems do
         local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(i)
+        local nonZeroMoney = money and money ~= 0
 
-        if string.find(sender, ".* Auction House$") and money then
-            DETECTOR_STATE.pendingAuctions[i] = money
-        elseif money then
-            DETECTOR_STATE.pendingMailIncome[i] = money
+        if string.find(sender, ".* Auction House$") and nonZeroMoney then
+            Detector.ctx.pendingAuctions[i] = money
+        elseif nonZeroMoney then
+            Detector.ctx.pendingMailIncome[i] = money
         end
     end
 
-    JLibLog:Debug("pending auction money: %s", SerializeTable(DETECTOR_STATE.pendingAuctions))
-    JLibLog:Debug("pending mail income: %s", SerializeTable(DETECTOR_STATE.pendingMailIncome))
+    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
+    ctx["source"] = event
+
+    if next(Detector.ctx.pendingAuctions) ~= nil then
+        JLibLog:Debug(ctx, "detected pending auction money in mail: %d", #Detector.ctx.pendingAuctions)
+    end
+
+    if next(Detector.ctx.pendingMail) ~= nil then
+        JLibLog:Debug(ctx, "detected pending non-auction money in mail: %d", #Detector.ctx.pendingMailIncome)
+    end
 end
 
 --- CLOSE_INBOX_ITEM handler
 ---@param event string
 ---@param mailIndex number
 local function OnCloseInboxItem(event, mailIndex)
-    local auctionMoney = DETECTOR_STATE.pendingAuctions[mailIndex]
-    local nonAuctionMoney = DETECTOR_STATE.pendingMailIncome[mailIndex]
+    local auctionMoney = Detector.ctx.pendingAuctions[mailIndex]
+    local nonAuctionMoney = Detector.ctx.pendingMailIncome[mailIndex]
 
     local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(mailIndex)
 
+    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
+    ctx["source"] = event
+    ctx["mailIndex"] = mailIndex
+    ctx["mailMoney"] = money
+    ctx["mailSender"] = sender
+    ctx["mailSubject"] = subject
+
     if nonAuctionMoney then
-        UpdateGoldDiff(DETECTOR_STATE.db, nonAuctionMoney, BankerGoldCategory.Mail)
-        UpdateGoldDiff(DETECTOR_STATE.db, -nonAuctionMoney, BankerGoldCategory.Unknown)
+        UpdateGoldDiff(ctx, Detector.db, nonAuctionMoney, BankerGoldCategory.Mail)
+        UpdateGoldDiff(ctx, Detector.db, -nonAuctionMoney, BankerGoldCategory.Unknown)
         return
     end
 
@@ -119,6 +137,7 @@ local function OnCloseInboxItem(event, mailIndex)
 
     if not string.find(sender, ".* Auction House$") then
         JLibLog:Error(
+            ctx,
             "expected mail from auction, got: %s",
             SerializeTable({
                 sender = sender,
@@ -128,14 +147,14 @@ local function OnCloseInboxItem(event, mailIndex)
         return
     end
 
-    UpdateGoldDiff(DETECTOR_STATE.db, auctionMoney, BankerGoldCategory.Auction)
-    UpdateGoldDiff(DETECTOR_STATE.db, -auctionMoney, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(ctx, Detector.db, auctionMoney, BankerGoldCategory.Auction)
+    UpdateGoldDiff(ctx, Detector.db, -auctionMoney, BankerGoldCategory.Unknown)
 end
 
 --- MAIL_CLOSED handler
-local function OnMailClosed()
-    DETECTOR_STATE.pendingAuctions = {}
-    DETECTOR_STATE.pendingMailIncome = {}
+local function OnMailClosed(_)
+    Detector.ctx.pendingAuctions = {}
+    Detector.ctx.pendingMailIncome = {}
 end
 
 --- QUEST_TURNED_IN handler
@@ -146,8 +165,13 @@ end
 local function OnQuestTurnedIn(event, questID, xpReward, moneyReward)
     if moneyReward <= 0 then return end
 
-    UpdateGoldDiff(DETECTOR_STATE.db, moneyReward, BankerGoldCategory.Quests)
-    UpdateGoldDiff(DETECTOR_STATE.db, -moneyReward, BankerGoldCategory.Unknown)
+    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
+    ctx["source"] = event
+    ctx["questID"] = questID
+    ctx["questMoney"] = moneyReward
+
+    UpdateGoldDiff(ctx, Detector.db, moneyReward, BankerGoldCategory.Quests)
+    UpdateGoldDiff(ctx, Detector.db, -moneyReward, BankerGoldCategory.Unknown)
 end
 
 --- Capture mail that is being sent.
@@ -155,7 +179,7 @@ end
 ---@param subject string
 ---@param body string
 local function CaptureMail(recipient, subject, body)
-    DETECTOR_STATE.pendingMail = {
+    Detector.ctx.pendingMail = {
         recipient = recipient,
         subject = subject,
         price = GetSendMailPrice(),
@@ -167,28 +191,30 @@ end
 hooksecurefunc("SendMail", CaptureMail)
 
 --- MAIL_SEND_SUCCESS handler
----@param event string event name
+---@param event string
 local function OnMailSendSuccess(event)
-    if not DETECTOR_STATE.pendingMail then return end
+    if not Detector.ctx.pendingMail then return end
 
-    JLibLog:Info("pending mail: %s", SerializeTable(DETECTOR_STATE.pendingMail))
+    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
+    ctx["source"] = event
 
-    local total = DETECTOR_STATE.pendingMail.price
+    local total = Detector.ctx.pendingMail.price
 
-    UpdateGoldDiff(DETECTOR_STATE.db, -total, BankerGoldCategory.Mail)
-    UpdateGoldDiff(DETECTOR_STATE.db, total, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(ctx, Detector.db, -total, BankerGoldCategory.Mail)
+    UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Unknown)
 
-    DETECTOR_STATE.pendingMail = nil
+    Detector.ctx.pendingMail = nil
 end
 
 --- MAIL_FAILED handler
----@param event string event name
-local function OnMailFailed(event) DETECTOR_STATE.pendingMail = nil end
+local function OnMailFailed(_) Detector.ctx.pendingMail = nil end
 
+--- Initialize prof detector.
+---@param db banker.Database
 function InitProfDetector(db)
-    JLibLog:Debug("init detector")
+    JLibLog:Info({}, "Initializing detector.")
 
-    DETECTOR_STATE.db = db
+    Detector.db = db
 
     JLib:RegisterEvent("TRAINER_SHOW", OnTrainerShow)
     JLib:RegisterEvent("TRAINER_CLOSED", OnTrainerClosed)
@@ -208,19 +234,23 @@ function InitProfDetector(db)
 
     JLib:RegisterEvent("MAIL_SEND_SUCCESS", OnMailSendSuccess)
     JLib:RegisterEvent("MAIL_FAILED", OnMailFailed)
+
+    JLibLog:Info({}, "Detector initialized.")
 end
 
+--- Return the best suited gold category based on current detector state.
+---@return banker.GoldCategory
 function GetGoldCategory()
-    if DETECTOR_STATE.trainerOpen then
+    if Detector.ctx.trainerOpen then
         return IsTradeskillTrainer() and BankerGoldCategory.ProfTrainer or BankerGoldCategory.ClassTrainer
     end
 
-    if DETECTOR_STATE.merchantOpen then
+    if Detector.ctx.merchantOpen then
         -- TODO: check for ProfSupply
         return BankerGoldCategory.Vendor
     end
 
-    if DETECTOR_STATE.auctionOpen then return BankerGoldCategory.Auction end
+    if Detector.ctx.auctionOpen then return BankerGoldCategory.Auction end
 
     if UnitOnTaxi("player") then return BankerGoldCategory.Taxi end
 

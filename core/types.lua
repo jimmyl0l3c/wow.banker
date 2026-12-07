@@ -1,8 +1,8 @@
 ---@class jlib.AddonOpts
 ---@field name string
 ---@field db jlib.Database.InitOpts?
----@field onInit function?
----@field events table<string, function>?
+---@field onInit fun()?
+---@field events table<string, fun(event: string, ...)>?
 ---@field settings jlib.Settings.Field[]?
 
 ---@class jlib.Database.InitOpts
@@ -24,7 +24,7 @@
 
 ---@class jlib.Database.MigrationOpts
 ---@field dataVersion number
----@field migrations table<number, function>
+---@field migrations table<number, fun(db: table<string, any>)>
 
 ---@class jlib.Log.DB
 ---@field logs table<string, jlib.Log.Record[]>
@@ -46,4 +46,4 @@
 ---@field key string
 ---@field type jlib.Enum.SettingsFieldType
 ---@field tooltip string?
----@field onUpdate function?
+---@field onUpdate fun(setting, value)?

@@ -1,7 +1,11 @@
----@class banker.DB
----@field account banker.Account
----@field anonymizeNames boolean
+---@class banker.Settings
 ---@field enableStorage boolean
+---@field anonymizeNames boolean
+---@field showSessionByChar boolean
+---@field globalSessionCategory boolean
+
+---@class banker.Database
+---@field account banker.Account
 
 ---@class banker.Account
 ---@field characters table<string, banker.Character>
@@ -12,6 +16,10 @@
 ---@field inventory banker.Storage
 ---@field bank banker.Storage
 
+---@class banker.Session
+---@field total_diff number Total difference between the starting and current amount of money.
+---@field diff table<banker.GoldCategory, number> Difference of money by category.
+
 ---@class banker.Storage
 ---@field items table<string, number>
 ---@field bags banker.Bag[]
@@ -21,15 +29,6 @@
 ---@field name string
 ---@field slots number
 ---@field type banker.BagType
-
----@class banker.Session
----@field total_diff number Total difference between the starting and current amount of money.
----@field diff table<banker.GoldCategory, number> Difference of money by category.
-
----@class banker.Color
----@field r number
----@field g number
----@field b number
 
 ---@class banker.StorageUI.Item
 ---@field ref string
@@ -42,3 +41,8 @@
 ---@class banker.StorageUI.ItemSource : banker.StorageUI.Item
 ---@field char string
 ---@field type string
+
+---@class banker.Color
+---@field r number
+---@field g number
+---@field b number

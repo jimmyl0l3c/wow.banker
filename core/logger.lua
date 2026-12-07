@@ -103,9 +103,10 @@ end
 
 --- Log a message using a specified log level.
 ---@param level jlib.Log.Level
+---@param ctx table<string, string|number|boolean|nil>
 ---@param msg string
 ---@vararg any
-function JLibLog:Log(level, msg, ...)
+function JLibLog:Log(level, ctx, msg, ...)
     local timestamp = time()
     local sessionName = tostring(date("%y-%m-%d", timestamp))
 
@@ -114,7 +115,7 @@ function JLibLog:Log(level, msg, ...)
         timestamp = tostring(date("%y-%m-%d %H:%M:%S", timestamp)),
         level = level,
         message = string.format(msg, ...),
-        ctx = JLibUtil.ShallowCopy(self.ctx),
+        ctx = JLibUtil.ShallowCopy(ctx), -- TODO: merge with JLibUtil.ShallowCopy(self.ctx)
     }
 
     logUsingDLAPI(sessionName, record)
@@ -132,11 +133,31 @@ function JLibLog:Log(level, msg, ...)
     table.insert(db.logs[sessionName], record)
 end
 
-function JLibLog:Debug(msg, ...) self:Log(JLibLog.Level.Debug, msg, ...) end
-function JLibLog:Info(msg, ...) self:Log(JLibLog.Level.Info, msg, ...) end
-function JLibLog:Warn(msg, ...) self:Log(JLibLog.Level.Warn, msg, ...) end
-function JLibLog:Error(msg, ...) self:Log(JLibLog.Level.Error, msg, ...) end
-function JLibLog:Fatal(msg, ...) self:Log(JLibLog.Level.Fatal, msg, ...) end
+--- Log a message using DEBUG log level.
+---@param ctx table<string, string|number|boolean|nil>
+---@param msg string
+---@vararg any
+function JLibLog:Debug(ctx, msg, ...) self:Log(JLibLog.Level.Debug, ctx, msg, ...) end
+--- Log a message using DEBUG log level.
+---@param ctx table<string, string|number|boolean|nil>
+---@param msg string
+---@vararg any
+function JLibLog:Info(ctx, msg, ...) self:Log(JLibLog.Level.Info, ctx, msg, ...) end
+--- Log a message using DEBUG log level.
+---@param ctx table<string, string|number|boolean|nil>
+---@param msg string
+---@vararg any
+function JLibLog:Warn(ctx, msg, ...) self:Log(JLibLog.Level.Warn, ctx, msg, ...) end
+--- Log a message using DEBUG log level.
+---@param ctx table<string, string|number|boolean|nil>
+---@param msg string
+---@vararg any
+function JLibLog:Error(ctx, msg, ...) self:Log(JLibLog.Level.Error, ctx, msg, ...) end
+--- Log a message using DEBUG log level.
+---@param ctx table<string, string|number|boolean|nil>
+---@param msg string
+---@vararg any
+function JLibLog:Fatal(ctx, msg, ...) self:Log(JLibLog.Level.Fatal, ctx, msg, ...) end
 
 SLASH_JLIBEXPORTLOGS1 = "/jliblogsexport"
 SlashCmdList["JLIBEXPORTLOGS"] = function()

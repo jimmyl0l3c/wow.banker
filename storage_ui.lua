@@ -1,24 +1,35 @@
 local ROW_HEIGHT = 22
 local FRAME_NAME = "BankerStorageList"
 
-local STATE = {
+---@class banker.State.StorageUI
+---@field db banker.Database?
+---@field settings banker.Settings?
+---@field data (banker.StorageUI.Item|banker.StorageUI.ItemSource)[]
+---@field frame any
+---@field view any
+local StorageStateUI = {
     db = nil,
     settings = nil,
+    data = {},
     frame = nil,
     view = nil,
-    data = nil,
 }
 
+--- Create new data provider with updated data.
+---@param data (banker.StorageUI.Item|banker.StorageUI.ItemSource)[]
 local function PopulateNewDataProvider(data)
-    if not STATE.view then return end
+    if not StorageStateUI.view then return end
 
     local provider = CreateDataProvider(data)
-    STATE.view:SetDataProvider(provider)
+    StorageStateUI.view:SetDataProvider(provider)
 end
 
+--- Initialize StorageUI.
+---@param db banker.Database
+---@param settings banker.Settings
 function InitStorageUI(db, settings)
-    STATE.db = db
-    STATE.settings = settings
+    StorageStateUI.db = db
+    StorageStateUI.settings = settings
 
     local frame = CreateFrame("Frame", FRAME_NAME, UIParent, "BasicFrameTemplateWithInset")
     frame:SetSize(320, 420)
@@ -68,7 +79,7 @@ function InitStorageUI(db, settings)
 
             button:SetScript("OnClick", function(self)
                 if self.data and self.data.ref then
-                    JLibLog:Debug("item ref: %s", self.data.ref)
+                    JLibLog:Debug({}, "item ref: %s", self.data.ref)
                     -- DevTools_Dump(self.data.ref)
 
                     if IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.data.ref) end
@@ -108,8 +119,8 @@ function InitStorageUI(db, settings)
     local dataProvider = CreateDataProvider()
     view:SetDataProvider(dataProvider)
 
-    STATE.frame = frame
-    STATE.view = view
+    StorageStateUI.frame = frame
+    StorageStateUI.view = view
 
     local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
     searchBox:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, 0)
@@ -126,7 +137,7 @@ function InitStorageUI(db, settings)
         local q = editBox:GetText()
 
         local matches = {}
-        for _, element in ipairs(STATE.data) do
+        for _, element in ipairs(StorageStateUI.data) do
             if MatchesQuery(element, q) then table.insert(matches, element) end
         end
 
@@ -142,7 +153,7 @@ end
 local function FlattenStorageData(account)
     ---@type table<string, banker.StorageUI.SourcedItem>
     local data = {}
-    local anonymize = STATE.settings and STATE.settings.anonymizeNames
+    local anonymize = StorageStateUI.settings and StorageStateUI.settings.anonymizeNames
 
     if anonymize then ResetNameCounter() end
 
@@ -213,27 +224,32 @@ local function FlattenStorageData(account)
     return flatList
 end
 
+--- Set StorageUI data.
+---@param account banker.Account
 function SetStorageUIData(account)
     local data = FlattenStorageData(account)
 
-    STATE.data = data
+    StorageStateUI.data = data
 
     PopulateNewDataProvider(data)
 end
 
+--- Toggle StorageUI window.
 function ToggleStorageUI()
-    if not STATE.frame then return end
+    if not StorageStateUI.frame then return end
 
-    if STATE.frame:IsShown() then
-        STATE.frame:Hide()
+    if StorageStateUI.frame:IsShown() then
+        StorageStateUI.frame:Hide()
         return
     end
 
-    SetStorageUIData(STATE.db.account)
+    SetStorageUIData(StorageStateUI.db.account)
 
-    STATE.frame:Show()
+    StorageStateUI.frame:Show()
 end
 
+--- Attach storage button to the money frame.
+---@param moneyFrame any UI frame
 function AttachStorageButton(moneyFrame)
     if not moneyFrame or moneyFrame.storageButtonAdded then return end
     moneyFrame.storageButtonAdded = true

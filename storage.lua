@@ -1,11 +1,20 @@
-local STORAGE_STATE = {
+---@class banker.State.StorageCtx
+---@field bankBagChanged boolean
+
+---@class banker.State.Storage
+---@field db banker.Database?
+---@field ctx banker.State.StorageCtx
+local StorageState = {
     db = nil,
-    bankBagChanged = false,
+    ctx = {
+        bankBagChanged = false,
+    },
 }
 
 --- Scan character's bags and returns the contents.
+---@param ctx table<string, any>
 ---@return table<string, number> items Map of hyperlinks of items and their count.
-function ScanBags()
+function ScanBags(ctx)
     local items = {}
 
     for bag = Enum.BagIndex.Backpack, (Enum.BagIndex.Backpack + Constants.InventoryConstants.NumBagSlots + (Constants.InventoryConstants.NumReagentBagSlots or 0)) do
@@ -15,14 +24,15 @@ function ScanBags()
         end
     end
 
-    JLibLog:Debug("inventory scanned")
+    JLibLog:Debug(ctx, "Inventory scanned")
 
     return items
 end
 
 --- Scan character's bank and returns the contents.
+---@param ctx table<string, any>
 ---@return table<string, number>? items Map of hyperlinks of items and their count.
-function ScanBank()
+function ScanBank(ctx)
     if not C_Bank.CanViewBank(Enum.BankType.Character) then return nil end
 
     local items = {}
@@ -34,62 +44,83 @@ function ScanBank()
         end
     end
 
-    JLibLog:Debug("bank scanned")
+    JLibLog:Debug(ctx, "Bank scanned")
 
     return items
 end
 
-local function OnBankframeOpened()
-    local bankItems = ScanBank()
+--- BANKFRAME_OPENED handler
+---@param event string
+local function OnBankframeOpened(event)
+    local ctx = JLibUtil.ShallowCopy(StorageState.ctx)
+    ctx["source"] = event
+
+    local bankItems = ScanBank(ctx)
 
     if bankItems == nil then return end
 
     local charName = GetCharFullName()
 
-    local charBank = STORAGE_STATE.db.account.characters[charName].bank
+    local charBank = StorageState.db.account.characters[charName].bank
 
     if not charBank then return end
 
     charBank.items = bankItems
 
-    JLibLog:Debug("bank db updated")
+    JLibLog:Debug(ctx, "Bank db updated")
 end
 
-local function OnBankframeClosed() STORAGE_STATE.bankBagChanged = false end
+local function OnBankframeClosed(_) StorageState.ctx.bankBagChanged = false end
 
 local function OnBagUpdate(event, bagID)
     if bagID >= Enum.BagIndex.CharacterBankTab_1 and bagID <= Enum.BagIndex.CharacterBankTab_6 then
-        STORAGE_STATE.bankBagChanged = true
-        JLibLog:Debug("bank change detected")
+        StorageState.ctx.bankBagChanged = true
+
+        local ctx = JLibUtil.ShallowCopy(StorageState.ctx)
+        ctx["source"] = event
+
+        JLibLog:Debug(ctx, "Bank change detected")
     end
 end
 
-function InitStorage(db, settings)
-    JLibLog:Debug("init storage")
+--- BAG_UPDATE_DELAYED handler
+---@param event string
+local function OnBagUpdateDelayed(event)
+    local ctx = JLibUtil.ShallowCopy(StorageState.ctx)
+    ctx["source"] = event
 
-    STORAGE_STATE.db = db
+    JLibLog:Debug(ctx, "Updating storage data.")
+
+    local fullName = GetCharFullName()
+    ---@type banker.Character
+    local char = StorageState.db.account.characters[fullName]
+
+    char.inventory.items = ScanBags(ctx)
+
+    if StorageState.ctx.bankBagChanged then
+        local bankItems = ScanBank(ctx)
+        if bankItems ~= nil then
+            char.bank.items = bankItems
+            JLibLog:Debug(ctx, "Bank db updated")
+        end
+        StorageState.ctx.bankBagChanged = false
+    end
+end
+
+--- Initialize storage.
+---@param db banker.Database
+---@param settings banker.Settings
+function InitStorage(db, settings)
+    JLibLog:Info({}, "Initializing storage.")
+
+    StorageState.db = db
 
     JLib:RegisterEvent("BANKFRAME_OPENED", OnBankframeOpened)
     JLib:RegisterEvent("BANKFRAME_CLOSED", OnBankframeClosed)
     JLib:RegisterEvent("BAG_UPDATE", OnBagUpdate)
-    JLib:RegisterEvent("BAG_UPDATE_DELAYED", function()
-        JLibLog:Debug("updating storage data")
-
-        local fullName = GetCharFullName()
-        ---@type banker.Character
-        local char = STORAGE_STATE.db.account.characters[fullName]
-
-        char.inventory.items = ScanBags()
-
-        if STORAGE_STATE.bankBagChanged then
-            local bankItems = ScanBank()
-            if bankItems ~= nil then
-                char.bank.items = bankItems
-                JLibLog:Debug("bank db updated")
-            end
-            STORAGE_STATE.bankBagChanged = false
-        end
-    end)
+    JLib:RegisterEvent("BAG_UPDATE_DELAYED", OnBagUpdateDelayed)
 
     InitStorageUI(db, settings)
+
+    JLibLog:Info({}, "Storage initialized.")
 end

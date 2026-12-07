@@ -35,7 +35,7 @@ local function b64Encode(s)
         local b = type(s) == "string" and string.byte(s, i) or s[i]
 
         if b > 255 then
-            JLibLog:Error("Unexpected value over 1 B: %s (%d)", string.sub(s, i, i), b)
+            JLibLog:Error({}, "Unexpected value over 1 B: %s (%d)", string.sub(s, i, i), b)
             return out
         end
 

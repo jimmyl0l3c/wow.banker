@@ -11,7 +11,7 @@ function ParseCoinText(text)
         if order ~= nil then
             total = total + tonumber(n) * order
         else
-            JLibLog:Error("Unknown coin order name: %s", orderName)
+            JLibLog:Error({}, "Unknown coin order name: %s", orderName)
         end
     end
 
@@ -34,10 +34,11 @@ function GetSessionName() return tostring(date("%y-%m-%d")) end
 function InitSession() return { total_diff = 0, diff = {} } end
 
 --- Update diff of the current character in the current session in the set category.
----@param db banker.DB
+---@param ctx table<string, any>
+---@param db banker.Database
 ---@param diff number
 ---@param category banker.GoldCategory
-function UpdateGoldDiff(db, diff, category)
+function UpdateGoldDiff(ctx, db, diff, category)
     category = category or BankerGoldCategory.Unknown
 
     local fullName = GetCharFullName()
@@ -45,6 +46,7 @@ function UpdateGoldDiff(db, diff, category)
 
     if not db.account.characters[fullName].sessions[sessionName] then
         db.account.characters[fullName].sessions[sessionName] = InitSession()
+        JLibLog:Debug(ctx, "Initialized new session: %s", sessionName)
     end
 
     local session = db.account.characters[fullName].sessions[sessionName]
@@ -53,9 +55,13 @@ function UpdateGoldDiff(db, diff, category)
 
     session.diff[category] = (session.diff[category] or 0) + diff
 
-    if session.diff[category] == 0 then session.diff[category] = nil end
+    if session.diff[category] == 0 then
+        session.diff[category] = nil
+        JLibLog:Debug(ctx, "Removed category from session: %s", category)
+    end
 
     JLibLog:Info(
+        ctx,
         "money diff updated: %s (%s, total: %s)",
         tostring(category),
         tostring(diff),

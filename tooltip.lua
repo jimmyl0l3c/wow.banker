@@ -27,7 +27,7 @@ local function formatMoney(amount)
     return sign, abs_diff, diff_col
 end
 
---- Attach gold tooltip to a frame
+--- Attach gold tooltip to a frame.
 ---@param moneyFrame any UI frame
 ---@param account banker.Account user account
 ---@param session banker.Session current user session

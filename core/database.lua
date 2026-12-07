@@ -6,7 +6,7 @@ JLibDB = {}
 ---@param migrationOpts jlib.Database.MigrationOpts
 ---@return jlib.Database.SavedVariables
 function JLibDB:Init(dbName, defaults, migrationOpts)
-    JLibLog:Info("Initializing database %s.", dbName)
+    JLibLog:Info({}, "Initializing database %s.", dbName)
 
     _G[dbName] = _G[dbName] or {}
     local db = _G[dbName]
@@ -21,7 +21,7 @@ function JLibDB:Init(dbName, defaults, migrationOpts)
 
     self.db = db
 
-    JLibLog:Info("Database %s initialized.", dbName)
+    JLibLog:Info({}, "Database %s initialized.", dbName)
 
     return self.db
 end
@@ -33,18 +33,18 @@ function JLibDB:ApplyMigrations(db, opts)
     if not db.meta.dataVersion then db.meta.dataVersion = 0 end
 
     if next(db.data) == nil then
-        JLibLog:Info("Database is empty, skipping migrations.")
+        JLibLog:Info({}, "Database is empty, skipping migrations.")
         -- NOTE: clean db, skip migrations
         return
     end
 
     if db.meta.dataVersion >= opts.dataVersion then
-        JLibLog:Info("Database structure is up-to-date.")
+        JLibLog:Info({}, "Database structure is up-to-date.")
         return
     end
 
     for i = db.meta.dataVersion + 1, opts.dataVersion do
-        JLibLog:Info("Running data migration: %d", i)
+        JLibLog:Info({}, "Running data migration: %d", i)
 
         if opts.migrations[i] then opts.migrations[i](db) end
         db.meta.dataVersion = i
@@ -57,9 +57,9 @@ function JLibDB:MigrateFromRGX(dbName)
 
     if not db or not db.profiles or not db.profiles.Default then return end
 
-    JLibLog:Warn("Migrating database from RGX structure.")
+    JLibLog:Warn({}, "Migrating database from RGX structure.")
 
-    ---@type banker.DB
+    ---@type banker.Database
     local profile = db.profiles.Default
 
     if not profile then return {} end
