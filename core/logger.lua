@@ -2,7 +2,7 @@ local addonName, _ = ...
 
 JLibLog = {
     dbName = "BankerLogs",
-    retention = 60 * 60 * 24 * 3,
+    retention = 60 * 60 * 24 * 2,
     ready = false,
     ctx = {},
     exportFrame = nil,
@@ -71,6 +71,12 @@ function JLibLog:Init()
     local db = _G[self.dbName]
 
     if not db.logs then db.logs = {} end
+
+    local buildVersion, buildNumber, _, interfaceVersion = GetBuildInfo()
+
+    self.ctx.addon = addonName
+    self.ctx.wBuild = string.format("%s.%s", buildVersion or "nil", buildNumber or "nil")
+    self.ctx.wIV = interfaceVersion
 
     self.ready = true
 
