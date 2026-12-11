@@ -3,27 +3,28 @@ JLibEncoder = JLibEncoder or {}
 --- Serialize value.
 ---@param val any
 ---@param clean boolean? cleaner format, but produces uninterpretable lua code
+---@param _key boolean?
 ---@return string
-local function SerializeValue(val, clean)
+local function SerializeValue(val, clean, _key)
     if not val then return "nil" end
 
-    local fmt = clean and "%s=%s," or "[%s]=%s,"
+    local fmt = clean and "%s=%s, " or "[%s]=%s,"
     local t = type(val)
 
     if t == "number" then
         return tostring(val)
     elseif t == "string" then
-        return string.format("%q", val)
+        return string.format(clean and _key and "%s" or "%q", val)
     elseif t == "boolean" then
         return val and "true" or "false"
     elseif t == "table" then
         local tmp = "{"
 
         for k, v in pairs(val) do
-            tmp = tmp .. string.format(fmt, SerializeValue(k), SerializeValue(v))
+            tmp = tmp .. string.format(fmt, SerializeValue(k, clean, true), SerializeValue(v, clean))
         end
 
-        return tmp .. "}"
+        return string.rtrim(tmp, " ,") .. "}"
     end
 
     return '"[INSERIALIZABLE:' .. t .. ']"'

@@ -7,6 +7,7 @@ JLibLog = {
     ctx = {},
     exportFrame = nil,
     exportTaskFrame = nil,
+    ctxColor = "6e6a86",
 }
 
 ---@enum jlib.Log.Level
@@ -47,10 +48,11 @@ local function logUsingDLAPI(sessionName, record)
 
     DLAPI.DebugLog(
         JLibLog:AddonName() .. " - " .. sessionName,
-        "[%s] [%s]: %s %s",
+        "[%s] [%s]: %s |cff%s%s|r",
         record.timestamp,
         formatLogLevel(record.level),
         record.message,
+        JLibLog.ctxColor,
         JLibEncoder.SerializeValue(record.ctx, true)
     )
 end
