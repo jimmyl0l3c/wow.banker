@@ -76,7 +76,7 @@ local function OnChatMsgMoney(
     ctx["lootMsg"] = text
 
     UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Loot)
-    UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory())
+    UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory(ctx))
 end
 
 --- MAIL_INBOX_UPDATE handler
@@ -238,8 +238,11 @@ function InitProfDetector(db)
 end
 
 --- Return the best suited gold category based on current detector state.
+---@param ctx table<string, any>
 ---@return banker.GoldCategory
-function GetGoldCategory()
+function GetGoldCategory(ctx)
+    JLibUtil.MergeTable(ctx, Detector.ctx)
+
     if Detector.ctx.trainerOpen then
         return IsTradeskillTrainer() and BankerGoldCategory.ProfTrainer or BankerGoldCategory.ClassTrainer
     end

@@ -90,7 +90,7 @@ JLib:Addon({
 
             char.wallet[BankerCurrency.Gold] = new_value
 
-            UpdateGoldDiff(ctx, db, diff, GetGoldCategory())
+            UpdateGoldDiff(ctx, db, diff, GetGoldCategory(ctx))
         end)
 
         InitProfDetector(db)
