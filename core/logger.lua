@@ -10,6 +10,7 @@ JLibLog = {
     exportFrame = nil,
     exportTaskFrame = nil,
     ctxColor = "6e6a86",
+    reportErrorLogs = true,
 }
 
 ---@enum jlib.Log.Level
@@ -160,7 +161,7 @@ function JLibLog:Log(level, ctx, msg, ...)
 
     table.insert(db.logs[sessionName], record)
 
-    if level == JLibLog.Level.Error or level == JLibLog.Level.Fatal then
+    if (level == JLibLog.Level.Error or level == JLibLog.Level.Fatal) and self.reportErrorLogs then
         local errColor = "eb6f92"
         local cmdColor = "c4a7e7"
 
@@ -260,6 +261,8 @@ function JLibLog:ExportLogs()
         JLibLog.exportFrame.frame:Show()
     end)
 end
+
+function JLibLog:SetErrorReporting(enabled) self.reportErrorLogs = enabled end
 
 SLASH_JLIBEXPORTLOGS1 = "/" .. logExportActionName
 SlashCmdList["JLIBEXPORTLOGS"] = function() JLibLog:ExportLogs() end

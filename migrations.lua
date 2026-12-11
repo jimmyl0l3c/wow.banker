@@ -5,6 +5,7 @@ BankerDefaults = {
     ---@type banker.Settings
     settings = {
         enableStorage = false,
+        disableErrorReporting = false,
         anonymizeNames = false,
         showSessionByChar = true,
         globalSessionCategory = true,

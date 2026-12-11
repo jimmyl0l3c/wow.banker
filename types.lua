@@ -1,5 +1,6 @@
 ---@class banker.Settings
 ---@field enableStorage boolean
+---@field disableErrorReporting boolean
 ---@field anonymizeNames boolean
 ---@field showSessionByChar boolean
 ---@field globalSessionCategory boolean

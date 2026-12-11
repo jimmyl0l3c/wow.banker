@@ -20,6 +20,13 @@ JLib:Addon({
             tooltip = "Enable the experimental storage feature.",
         },
         {
+            label = "Disable error reporting",
+            key = "disableErrorReporting",
+            type = JLibEnum.SettingsFieldType.Bool,
+            tooltip = "Do not ask for log export, when error occurs.",
+            onUpdate = function(_, value) JLibLog:SetErrorReporting(not value) end,
+        },
+        {
             label = "Replace character names",
             key = "anonymizeNames",
             type = JLibEnum.SettingsFieldType.Bool,
@@ -40,6 +47,8 @@ JLib:Addon({
     },
     onInit = function()
         local db = JLibDB.db.data
+
+        if JLibDB.db.settings and JLibDB.db.settings.disableErrorReporting then JLibLog:SetErrorReporting(false) end
 
         if not db.account then
             JLibLog:Info({}, "init account db")
