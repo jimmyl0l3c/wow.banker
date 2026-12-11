@@ -106,7 +106,7 @@ local function OnMailInboxUpdate(ctx, _)
         JLibLog:Debug(ctx, "detected pending auction money in mail: %d", #Detector.ctx.pendingAuctions)
     end
 
-    if next(Detector.ctx.pendingMail) ~= nil then
+    if Detector.ctx.pendingMail then
         JLibLog:Debug(ctx, "detected pending non-auction money in mail: %d", #Detector.ctx.pendingMailIncome)
     end
 end
