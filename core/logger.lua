@@ -1,5 +1,7 @@
 local addonName, _ = ...
 
+local logExportActionName = "jliblogsexport"
+
 JLibLog = {
     dbName = "BankerLogs",
     retention = 60 * 60 * 24 * 2,
@@ -41,6 +43,16 @@ local function formatLogLevel(level)
     return level
 end
 
+--- Create a Hyperlink.
+---@param action string action name
+---@param text string link text
+---@param color string?
+---@return string
+local function makeChatHyperlink(action, text, color)
+    local col = color or "9ccfd8"
+    return string.format("|cff%s|Haddon:%s:%s|h[%s]|h|r", col, addonName, action, text)
+end
+
 --- Log using DLAPI
 ---@param record jlib.Log.Record
 local function logUsingDLAPI(sessionName, record)
@@ -77,6 +89,13 @@ function JLibLog:Init()
     self.ctx.addon = addonName
     self.ctx.wBuild = string.format("%s.%s", buildVersion or "nil", buildNumber or "nil")
     self.ctx.wIV = interfaceVersion
+
+    EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
+        local linkType, addon, action, arg = strsplit(":", link)
+        if linkType ~= "addon" or addon ~= addonName then return end
+
+        if action == logExportActionName then JLibLog:ExportLogs() end
+    end, JLibLog)
 
     self.ready = true
 
@@ -130,7 +149,7 @@ function JLibLog:Log(level, ctx, msg, ...)
     logUsingDLAPI(sessionName, record)
 
     if not self.ready then
-        print(string.format("%s: [%s] %s", self:AddonName(), formatLogLevel(record.level), record.message))
+        self:Printf("%s %s", formatLogLevel(record.level), record.message)
         return
     end
 
@@ -140,6 +159,24 @@ function JLibLog:Log(level, ctx, msg, ...)
     if not db.logs[sessionName] then db.logs[sessionName] = {} end
 
     table.insert(db.logs[sessionName], record)
+
+    if level == JLibLog.Level.Error or level == JLibLog.Level.Fatal then
+        local errColor = "eb6f92"
+        local cmdColor = "c4a7e7"
+
+        self:Printf(
+            "|cff%sAn error occurred, would you kindy report your logs?\n"
+                .. "You can export logs by clicking on the following link: %s\n"
+                .. "|cff%sSimply press |cff%sCTRL+A|cff%s and |cff%sCTRL+C|cff%s to copy it.",
+            errColor,
+            makeChatHyperlink(logExportActionName, "Export logs", cmdColor),
+            errColor,
+            cmdColor,
+            errColor,
+            cmdColor,
+            errColor
+        )
+    end
 end
 
 --- Log a message using DEBUG log level.
@@ -168,9 +205,13 @@ function JLibLog:Error(ctx, msg, ...) self:Log(JLibLog.Level.Error, ctx, msg, ..
 ---@vararg any
 function JLibLog:Fatal(ctx, msg, ...) self:Log(JLibLog.Level.Fatal, ctx, msg, ...) end
 
-SLASH_JLIBEXPORTLOGS1 = "/jliblogsexport"
-SlashCmdList["JLIBEXPORTLOGS"] = function()
-    print("Preparing data for export...")
+--- Print a message to chat window.
+---@param msg string
+---@vararg any
+function JLibLog:Printf(msg, ...) print(string.format("|cff%s%s:|r " .. msg, "9ccfd8", self:AddonName(), ...)) end
+
+function JLibLog:ExportLogs()
+    self:Printf("|cff%s%s|r", "908caa", "Preparing data for export...")
 
     if not JLibLog.exportFrame then
         local frame = CreateFrame("Frame", "JLibLogExportBox", UIParent, "BasicFrameTemplateWithInset")
@@ -213,9 +254,12 @@ SlashCmdList["JLIBEXPORTLOGS"] = function()
 
         local result = JLibEncoder.b64Encode(gzip)
 
-        print("Export data prepared, showing text box.")
+        self:Printf("|cff%s%s|r", "908caa", "Export data prepared.\nThank you for helping make the addon better.")
 
         JLibLog.exportFrame.editBox:SetText(result)
         JLibLog.exportFrame.frame:Show()
     end)
 end
+
+SLASH_JLIBEXPORTLOGS1 = "/" .. logExportActionName
+SlashCmdList["JLIBEXPORTLOGS"] = function() JLibLog:ExportLogs() end
