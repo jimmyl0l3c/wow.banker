@@ -81,8 +81,8 @@ local function MergeTables(tbl, defaults, nocopy)
         local orig = tbl[key]
         if type(orig) == "table" and type(default) == "table" then
             tbl[key] = MergeTables(orig, default, true)
-        else
-            tbl[key] = orig or default
+        elseif orig == nil then
+            tbl[key] = default
         end
     end
 
