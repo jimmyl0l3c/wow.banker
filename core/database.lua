@@ -17,7 +17,7 @@ function JLibDB:Init(dbName, defaults, migrationOpts)
 
     self:ApplyMigrations(db, migrationOpts)
 
-    -- TODO: add defaults to db
+    JLibUtil.MergeTable(db, defaults)
 
     self.db = db
 

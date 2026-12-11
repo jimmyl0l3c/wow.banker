@@ -50,10 +50,9 @@ function ScanBank(ctx)
 end
 
 --- BANKFRAME_OPENED handler
----@param event string
-local function OnBankframeOpened(event)
-    local ctx = JLibUtil.ShallowCopy(StorageState.ctx)
-    ctx["source"] = event
+---@param ctx table<string, any>
+local function OnBankframeOpened(ctx, _)
+    JLibUtil.MergeTable(ctx, StorageState.ctx)
 
     local bankItems = ScanBank(ctx)
 
@@ -70,24 +69,25 @@ local function OnBankframeOpened(event)
     JLibLog:Debug(ctx, "Bank db updated")
 end
 
-local function OnBankframeClosed(_) StorageState.ctx.bankBagChanged = false end
+local function OnBankframeClosed(_, _) StorageState.ctx.bankBagChanged = false end
 
-local function OnBagUpdate(event, bagID)
+--- BAG_UPDATE handler
+---@param ctx table<string, any>
+---@param bagID number
+local function OnBagUpdate(ctx, _, bagID)
     if bagID >= Enum.BagIndex.CharacterBankTab_1 and bagID <= Enum.BagIndex.CharacterBankTab_6 then
         StorageState.ctx.bankBagChanged = true
 
-        local ctx = JLibUtil.ShallowCopy(StorageState.ctx)
-        ctx["source"] = event
+        JLibUtil.MergeTable(ctx, StorageState.ctx)
 
         JLibLog:Debug(ctx, "Bank change detected")
     end
 end
 
 --- BAG_UPDATE_DELAYED handler
----@param event string
-local function OnBagUpdateDelayed(event)
-    local ctx = JLibUtil.ShallowCopy(StorageState.ctx)
-    ctx["source"] = event
+---@param ctx table<string, any>
+local function OnBagUpdateDelayed(ctx, _)
+    JLibUtil.MergeTable(ctx, StorageState.ctx)
 
     JLibLog:Debug(ctx, "Updating storage data.")
 

@@ -115,7 +115,7 @@ function JLibLog:Log(level, ctx, msg, ...)
         timestamp = tostring(date("%y-%m-%d %H:%M:%S", timestamp)),
         level = level,
         message = string.format(msg, ...),
-        ctx = JLibUtil.ShallowCopy(ctx), -- TODO: merge with JLibUtil.ShallowCopy(self.ctx)
+        ctx = JLibUtil.MergeTable(JLibUtil.ShallowCopy(ctx), self.ctx),
     }
 
     logUsingDLAPI(sessionName, record)

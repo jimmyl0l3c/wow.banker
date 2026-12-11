@@ -2,7 +2,7 @@
 ---@field name string
 ---@field db jlib.Database.InitOpts?
 ---@field onInit fun()?
----@field events table<string, fun(event: string, ...)>?
+---@field events table<string, fun(ctx: table<string, any>, event: string, ...)>?
 ---@field settings jlib.Settings.Field[]?
 
 ---@class jlib.Database.InitOpts

@@ -21,6 +21,18 @@ local function RunAsync(frame, func, budgetMs, onDone)
     end)
 end
 
+--- Check if table is an array.
+---@param tbl table
+---@return boolean
+local function IsArray(tbl)
+    local i = 0
+    for _ in pairs(tbl) do
+        i = i + 1
+        if tbl[i] == nil then return false end
+    end
+    return true
+end
+
 --- Create a shallow copy of a table.
 ---@param tbl table<string, any>
 ---@return table<string, any>
@@ -32,6 +44,49 @@ local function ShallowCopy(tbl)
     end
 
     return cp
+end
+
+--- Create a deep copy of a table.
+---@generic T
+---@param orig T
+---@return T
+local function DeepCopy(orig)
+    if orig == nil then
+        return nil
+    elseif type(orig) ~= "table" then
+        return orig
+    end
+
+    local cp = {}
+
+    for key, value in pairs(orig) do
+        cp[DeepCopy(key)] = DeepCopy(value)
+    end
+
+    return cp
+end
+
+--- Add keys from defaults to tbl, if missing.
+---@param tbl table
+---@param defaults table
+---@param nocopy boolean?
+local function MergeTables(tbl, defaults, nocopy)
+    if defaults == nil then return tbl end
+
+    local def = nocopy and defaults or DeepCopy(defaults)
+
+    if tbl == nil then return def end
+
+    for key, default in pairs(def) do
+        local orig = tbl[key]
+        if type(orig) == "table" and type(default) == "table" then
+            tbl[key] = MergeTables(orig, default, true)
+        else
+            tbl[key] = orig or default
+        end
+    end
+
+    return tbl
 end
 
 --- Rename field in a table (replace old with new, remove old).
@@ -46,5 +101,8 @@ local function RenameField(tbl, old_name, new_name)
 end
 
 JLibUtil.RunAsync = RunAsync
+JLibUtil.IsArray = IsArray
 JLibUtil.ShallowCopy = ShallowCopy
+JLibUtil.DeepCopy = DeepCopy
+JLibUtil.MergeTable = MergeTables
 JLibUtil.RenameField = RenameField

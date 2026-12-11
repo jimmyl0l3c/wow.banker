@@ -29,19 +29,20 @@ local Detector = {
 }
 
 --- TRAINER_SHOW handler
-local function OnTrainerShow(_) Detector.ctx.trainerOpen = true end
+local function OnTrainerShow(_, _) Detector.ctx.trainerOpen = true end
 --- TRAINER_CLOSED handler
-local function OnTrainerClosed(_) Detector.ctx.trainerOpen = false end
+local function OnTrainerClosed(_, _) Detector.ctx.trainerOpen = false end
 --- MERCHANT_SHOW handler
-local function OnMerchantShow(_) Detector.ctx.merchantOpen = true end
+local function OnMerchantShow(_, _) Detector.ctx.merchantOpen = true end
 --- MERCHANT_CLOSED handler
-local function OnMerchantClosed(_) Detector.ctx.merchantOpen = false end
+local function OnMerchantClosed(_, _) Detector.ctx.merchantOpen = false end
 --- AUCTION_HOUSE_SHOW handler
-local function OnAuctionShow(_) Detector.ctx.auctionOpen = true end
+local function OnAuctionShow(_, _) Detector.ctx.auctionOpen = true end
 --- AUCTION_HOUSE_CLOSED handler
-local function OnAuctionClosed(_) Detector.ctx.auctionOpen = false end
+local function OnAuctionClosed(_, _) Detector.ctx.auctionOpen = false end
 
 --- CHAT_MSG_MONEY handler (fired when uni loots money)
+---@param ctx table<string, any>
 ---@param event string
 ---@param text string e.g. "You loot 4 Copper"
 ---@param playerName string Name of the user that initiated the chat message.
@@ -53,6 +54,7 @@ local function OnAuctionClosed(_) Detector.ctx.auctionOpen = false end
 ---@param channelIndex number Channel index, this usually is related to the order in which you joined each channel.
 ---@param channelBaseName string Channel name without the number, e.g. "Trade - City"
 local function OnChatMsgMoney(
+    ctx,
     event,
     text,
     playerName,
@@ -70,17 +72,16 @@ local function OnChatMsgMoney(
 
     local total = ParseCoinText(text)
 
-    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
+    JLibUtil.MergeTable(ctx, Detector.ctx)
     ctx["lootMsg"] = text
-    ctx["source"] = event
 
     UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Loot)
     UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory())
 end
 
 --- MAIL_INBOX_UPDATE handler
----@param event string
-local function OnMailInboxUpdate(event)
+---@param ctx table<string, any>
+local function OnMailInboxUpdate(ctx, _)
     Detector.ctx.pendingAuctions = {}
     Detector.ctx.pendingMailIncome = {}
 
@@ -99,8 +100,7 @@ local function OnMailInboxUpdate(event)
         end
     end
 
-    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
-    ctx["source"] = event
+    JLibUtil.MergeTable(ctx, Detector.ctx)
 
     if next(Detector.ctx.pendingAuctions) ~= nil then
         JLibLog:Debug(ctx, "detected pending auction money in mail: %d", #Detector.ctx.pendingAuctions)
@@ -112,16 +112,16 @@ local function OnMailInboxUpdate(event)
 end
 
 --- CLOSE_INBOX_ITEM handler
----@param event string
+---@param ctx table<string, any>
 ---@param mailIndex number
-local function OnCloseInboxItem(event, mailIndex)
+local function OnCloseInboxItem(ctx, _, mailIndex)
     local auctionMoney = Detector.ctx.pendingAuctions[mailIndex]
     local nonAuctionMoney = Detector.ctx.pendingMailIncome[mailIndex]
 
     local _, _, sender, subject, money, _, daysLeft, _, _, _, _, _, _ = GetInboxHeaderInfo(mailIndex)
 
-    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
-    ctx["source"] = event
+    JLibUtil.MergeTable(ctx, Detector.ctx)
+
     ctx["mailIndex"] = mailIndex
     ctx["mailMoney"] = money
     ctx["mailSender"] = sender
@@ -152,21 +152,21 @@ local function OnCloseInboxItem(event, mailIndex)
 end
 
 --- MAIL_CLOSED handler
-local function OnMailClosed(_)
+local function OnMailClosed(_, _)
     Detector.ctx.pendingAuctions = {}
     Detector.ctx.pendingMailIncome = {}
 end
 
 --- QUEST_TURNED_IN handler
----@param event string
+---@param ctx table<string, any>
 ---@param questID number
 ---@param xpReward number
 ---@param moneyReward number
-local function OnQuestTurnedIn(event, questID, xpReward, moneyReward)
+local function OnQuestTurnedIn(ctx, _, questID, xpReward, moneyReward)
     if moneyReward <= 0 then return end
 
-    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
-    ctx["source"] = event
+    JLibUtil.MergeTable(ctx, Detector.ctx)
+
     ctx["questID"] = questID
     ctx["questMoney"] = moneyReward
 
@@ -191,12 +191,11 @@ end
 hooksecurefunc("SendMail", CaptureMail)
 
 --- MAIL_SEND_SUCCESS handler
----@param event string
-local function OnMailSendSuccess(event)
+---@param ctx table<string, any>
+local function OnMailSendSuccess(ctx, _)
     if not Detector.ctx.pendingMail then return end
 
-    local ctx = JLibUtil.ShallowCopy(Detector.ctx)
-    ctx["source"] = event
+    JLibUtil.MergeTable(ctx, Detector.ctx)
 
     local total = Detector.ctx.pendingMail.price
 
@@ -207,7 +206,7 @@ local function OnMailSendSuccess(event)
 end
 
 --- MAIL_FAILED handler
-local function OnMailFailed(_) Detector.ctx.pendingMail = nil end
+local function OnMailFailed(_, _) Detector.ctx.pendingMail = nil end
 
 --- Initialize prof detector.
 ---@param db banker.Database

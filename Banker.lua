@@ -84,13 +84,11 @@ JLib:Addon({
 
         JLibLog:Debug({}, "registering events")
 
-        JLib:RegisterEvent("PLAYER_MONEY", function(event)
+        JLib:RegisterEvent("PLAYER_MONEY", function(ctx, _)
             local new_value = GetMoney()
             local diff = new_value - char.wallet[BankerCurrency.Gold]
 
             char.wallet[BankerCurrency.Gold] = new_value
-
-            local ctx = { ["source"] = event }
 
             UpdateGoldDiff(ctx, db, diff, GetGoldCategory())
         end)
@@ -106,15 +104,14 @@ JLib:Addon({
         if JLibDB.db.settings.enableStorage then AttachStorageButton(moneyFrame) end
     end,
     events = {
-        ["PLAYER_ENTERING_WORLD"] = function(event, isInitialLogin, isReloadingUI)
+        ["PLAYER_ENTERING_WORLD"] = function(ctx, _, isInitialLogin, isReloadingUI)
             local fullName = GetCharFullName()
             local char = JLibDB.db.data.account.characters[fullName]
 
-            local ctx = {
-                ["source"] = event,
+            JLibUtil.MergeTable(ctx, {
                 ["isInitialLogin"] = isInitialLogin,
                 ["isReloadingUI"] = isReloadingUI,
-            }
+            })
 
             char.wallet[BankerCurrency.Gold] = GetMoney()
             if JLibDB.db.settings.enableStorage then char.inventory.items = ScanBags(ctx) end

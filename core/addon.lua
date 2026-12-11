@@ -13,14 +13,15 @@ JLib.eventFrame:SetScript("OnEvent", function(self, event, ...)
     if not handlers then return end
 
     for _, handler in pairs(handlers) do
-        local ok, err = pcall(handler, event, ...)
-        if not ok then JLibLog:Error({}, "Event handler %s failed: %s", event, err) end
+        local ctx = { ["source"] = event }
+        local ok, err = pcall(handler, ctx, event, ...)
+        if not ok then JLibLog:Error(ctx, "Event handler %s failed: %s", event, err) end
     end
 end)
 
 --- Register event handler.
 ---@param event string event name
----@param callback fun(event: string, ...) event handler (first param is always the event name)
+---@param callback fun(ctx: table<string, any>, event: string, ...) event handler
 ---@param id string? handler ID
 function JLib:RegisterEvent(event, callback, id)
     local handlerID = id or tostring(callback)
@@ -44,16 +45,16 @@ end
 ---@param callback fun()
 ---@param name string addon name
 function JLib:OnInit(callback, name)
-    return self:RegisterEvent("ADDON_LOADED", function(_, addon)
+    return self:RegisterEvent("ADDON_LOADED", function(_, _, addon)
         if addon ~= name then return end
         callback()
     end, name .. ".Init")
 end
 
-JLib:RegisterEvent("ADDON_LOADED", function(_, addon)
+JLib:RegisterEvent("ADDON_LOADED", function(ctx, _, addon)
     if addon ~= addonName then return end
 
-    JLibLog:Info({}, "Initializing JLib.")
+    JLibLog:Info(ctx, "Initializing JLib.")
 
     JLibLog:Init()
 end, "JLib.Init")
