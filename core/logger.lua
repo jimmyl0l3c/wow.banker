@@ -47,10 +47,11 @@ local function logUsingDLAPI(sessionName, record)
 
     DLAPI.DebugLog(
         JLibLog:AddonName() .. " - " .. sessionName,
-        "[%s] [%s]: %s",
+        "[%s] [%s]: %s %s",
         record.timestamp,
         formatLogLevel(record.level),
-        record.message
+        record.message,
+        JLibEncoder.SerializeValue(record.ctx, true)
     )
 end
 

@@ -1,8 +1,13 @@
 JLibEncoder = JLibEncoder or {}
 
-local function SerializeValue(val)
+--- Serialize value.
+---@param val any
+---@param clean boolean? cleaner format, but produces uninterpretable lua code
+---@return string
+local function SerializeValue(val, clean)
     if not val then return "nil" end
 
+    local fmt = clean and "%s=%s," or "[%s]=%s,"
     local t = type(val)
 
     if t == "number" then
@@ -15,7 +20,7 @@ local function SerializeValue(val)
         local tmp = "{"
 
         for k, v in pairs(val) do
-            tmp = tmp .. string.format("[%s]=%s,", SerializeValue(k), SerializeValue(v))
+            tmp = tmp .. string.format(fmt, SerializeValue(k), SerializeValue(v))
         end
 
         return tmp .. "}"
