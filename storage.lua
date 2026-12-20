@@ -78,6 +78,8 @@ local function OnBagUpdate(ctx, _, bagID)
     if bagID >= Enum.BagIndex.CharacterBankTab_1 and bagID <= Enum.BagIndex.CharacterBankTab_6 then
         StorageState.ctx.bankBagChanged = true
 
+        if not C_Bank.CanViewBank(Enum.BankType.Character) then return end
+
         JLibUtil.MergeTable(ctx, StorageState.ctx)
 
         JLibLog:Debug(ctx, "Bank change detected")
