@@ -130,6 +130,11 @@ function AttachGoldTooltip(moneyFrame, account, charName)
 
         GameTooltip:AddLine("Session by category", 1, 0.82, 0)
 
+        if not account.characters[charName].sessions[sessionName] then
+            account.characters[charName].sessions[sessionName] = InitSession()
+            JLibLog:Debug({}, "Initialized new session: %s", sessionName)
+        end
+
         local total_diff = 0
         local session = account.characters[charName].sessions[sessionName]
 
