@@ -107,6 +107,26 @@ local function GetCharFullName()
     return string.join(" ", charName, realm)
 end
 
+--- Parse CoinText to numerical value.
+---@param text string CoinText, e.g. "1 Silver, 23 Copper"
+---@return number total Numerical value of the CoinText, e.g. 123
+local function ParseCoinText(text)
+    local total = 0
+
+    for part in string.gmatch(text, "%d+ %a+") do
+        local n, orderName = string.split(" ", part, 2)
+        local order = JLibEnum.MoneyOrderOfMagnitude[orderName]
+
+        if order ~= nil then
+            total = total + tonumber(n) * order
+        else
+            JLibLog:Error({}, "Unknown coin order name: %s", orderName)
+        end
+    end
+
+    return total
+end
+
 JLibUtil.RunAsync = RunAsync
 
 JLibUtil.IsArray = IsArray
@@ -116,3 +136,4 @@ JLibUtil.MergeTable = MergeTables
 JLibUtil.RenameField = RenameField
 
 JLibUtil.GetCharFullName = GetCharFullName
+JLibUtil.ParseCoinText = ParseCoinText

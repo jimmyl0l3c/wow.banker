@@ -57,7 +57,7 @@ JLib:Addon({
             db.account = { characters = {} }
         end
 
-        local fullName = GetCharFullName()
+        local fullName = JLibUtil.GetCharFullName()
 
         if not db.account.characters[fullName] then
             JLibLog:Info({}, "init character db: %s", fullName)
@@ -114,7 +114,7 @@ JLib:Addon({
     end,
     events = {
         ["PLAYER_ENTERING_WORLD"] = function(ctx, _, isInitialLogin, isReloadingUI)
-            local fullName = GetCharFullName()
+            local fullName = JLibUtil.GetCharFullName()
             local char = JLibDB.db.data.account.characters[fullName]
 
             JLibUtil.MergeTable(ctx, {

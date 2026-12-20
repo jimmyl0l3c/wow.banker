@@ -58,7 +58,7 @@ local function OnBankframeOpened(ctx, _)
 
     if bankItems == nil then return end
 
-    local charName = GetCharFullName()
+    local charName = JLibUtil.GetCharFullName()
 
     local charBank = StorageState.db.account.characters[charName].bank
 
@@ -93,7 +93,7 @@ local function OnBagUpdateDelayed(ctx, _)
 
     JLibLog:Debug(ctx, "Updating storage data.")
 
-    local fullName = GetCharFullName()
+    local fullName = JLibUtil.GetCharFullName()
     ---@type banker.Character
     local char = StorageState.db.account.characters[fullName]
 

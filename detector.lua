@@ -70,7 +70,7 @@ local function OnChatMsgMoney(
 
     if not isLoot then return end
 
-    local total = ParseCoinText(text)
+    local total = JLibUtil.ParseCoinText(text)
 
     JLibUtil.MergeTable(ctx, Detector.ctx)
     ctx["lootMsg"] = text
@@ -87,7 +87,7 @@ local function OnChatMsgSystem(ctx, _, text)
 
     if not isLoot then return end
 
-    local total = ParseCoinText(text)
+    local total = JLibUtil.ParseCoinText(text)
 
     JLibUtil.MergeTable(ctx, Detector.ctx)
     ctx["lootMsg"] = text
