@@ -72,8 +72,6 @@ function JLib:Addon(opts)
         local db = nil
 
         if opts.db then
-            JLibDB:MigrateFromRGX(opts.db.name)
-
             db = JLibDB:Init(opts.db.name, opts.db.defaults, opts.db.migrations)
         end
 
@@ -82,7 +80,7 @@ function JLib:Addon(opts)
         if opts.db and opts.settings then
             JLibSettings:RegisterSettings({
                 addonName = opts.name,
-                db = db,
+                db = db or {},
                 fields = opts.settings,
                 defaults = opts.db.defaults,
             })

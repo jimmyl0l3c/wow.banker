@@ -50,32 +50,3 @@ function JLibDB:ApplyMigrations(db, opts)
         db.meta.dataVersion = i
     end
 end
-
---- Migrate data from RGX database to JLibDB.
-function JLibDB:MigrateFromRGX(dbName)
-    local db = _G[dbName]
-
-    if not db or not db.profiles or not db.profiles.Default then return end
-
-    JLibLog:Warn({}, "Migrating database from RGX structure.")
-
-    ---@type banker.Database
-    local profile = db.profiles.Default
-
-    if not profile then return {} end
-
-    ---@type jlib.Database.SavedVariables
-    _G[dbName] = {
-        meta = {
-            ---@diagnostic disable-next-line: undefined-field
-            dataVersion = profile.data_version or 0,
-        },
-        settings = {
-            enableStorage = profile.enableStorage or false,
-            anonymizeNames = profile.anonymizeNames or false,
-        },
-        data = {
-            account = profile.account,
-        },
-    }
-end
