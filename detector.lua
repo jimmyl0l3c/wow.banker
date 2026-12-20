@@ -93,7 +93,7 @@ local function OnChatMsgSystem(ctx, _, text)
     ctx["lootMsg"] = text
 
     JLibLog:Debug(ctx, "Possibly container money: %d", total)
-    JLibLog:Printf("Did you just receive %s from container?", GetMoneyString(total))
+    JLibLog:Printf("(MsgSystem) Did you just receive %s from container?", GetMoneyString(total))
 end
 
 --- SHOW_LOOT_TOAST handler
@@ -110,7 +110,7 @@ local function OnShowLootToast(ctx, _, typeID, _, quantity, _, _, personalToast,
     ctx["toastMethod"] = toastMethod
 
     JLibLog:Debug(ctx, "Possibly container money: %d", quantity)
-    JLibLog:Printf("Did you just receive %s from container?", GetMoneyString(quantity))
+    JLibLog:Printf("(Toast) Did you just receive %s from container?", GetMoneyString(quantity))
 end
 
 --- MAIL_INBOX_UPDATE handler
