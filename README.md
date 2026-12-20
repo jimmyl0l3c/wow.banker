@@ -11,12 +11,16 @@ The addon also tracks, what you spend/make your gold on during your sessions. It
 - ClassTrainer
 - ProfessionTrainer
 - Taxi (flight paths)
+- Mail (non-auction, auction has separate category)
 - Auction
 - Vendor
 - Quests
 - Loot
 
-Everything else gets added to the `Unknown` category.
+Everything else gets added to the `Unknown` category. Planned categories:
+
+- Trade
+- Containers (e.g. coin pouch)
 
 ## (WIP) Tracking items across characters
 
