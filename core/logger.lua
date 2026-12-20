@@ -90,6 +90,7 @@ function JLibLog:Init()
     self.ctx.addon = addonName
     self.ctx.wBuild = string.format("%s.%s", buildVersion or "nil", buildNumber or "nil")
     self.ctx.wIV = interfaceVersion
+    self.ctx.wChar = JLibUtil.GetCharFullName()
 
     EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
         local linkType, addon, action, arg = strsplit(":", link)

@@ -100,9 +100,19 @@ local function RenameField(tbl, old_name, new_name)
     tbl[old_name] = nil
 end
 
+--- Returns current character's full name.
+---@return string fullName
+local function GetCharFullName()
+    local charName, realm = UnitFullName("player")
+    return string.join(" ", charName, realm)
+end
+
 JLibUtil.RunAsync = RunAsync
+
 JLibUtil.IsArray = IsArray
 JLibUtil.ShallowCopy = ShallowCopy
 JLibUtil.DeepCopy = DeepCopy
 JLibUtil.MergeTable = MergeTables
 JLibUtil.RenameField = RenameField
+
+JLibUtil.GetCharFullName = GetCharFullName
