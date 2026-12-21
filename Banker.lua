@@ -1,5 +1,10 @@
 local addonName, Banker = ...
 
+local addonPrefix = addonName .. "Ver"
+
+local version = nil
+local latest = nil
+
 function Banker_OnAddonCompartmentClick()
     if not JLibSettings or not JLibSettings.category then return end
     Settings.OpenToCategory(JLibSettings.category:GetID())
@@ -111,6 +116,16 @@ JLib:Addon({
         AttachGoldTooltip(moneyFrame, db.account, fullName)
 
         if JLibDB.db.settings.enableStorage then AttachStorageButton(moneyFrame) end
+
+        local regPrefix = C_ChatInfo.RegisterAddonMessagePrefix(addonPrefix)
+        if regPrefix ~= Enum.RegisterAddonMessagePrefixResult.Success then
+            JLibLog:Error({}, "Could not register addon prefix, received: %d", regPrefix)
+        end
+
+        version = C_AddOns.GetAddOnMetadata(addonName, "Version") or "unknown"
+        latest = version
+
+        C_Timer.NewTicker(10, function() C_ChatInfo.SendAddonMessage(addonPrefix, version, "GUILD") end)
     end,
     events = {
         ["PLAYER_ENTERING_WORLD"] = function(ctx, _, isInitialLogin, isReloadingUI)
@@ -124,6 +139,27 @@ JLib:Addon({
 
             char.wallet[BankerCurrency.Gold] = GetMoney()
             if JLibDB.db.settings.enableStorage then char.inventory.items = ScanBags(ctx) end
+        end,
+        ["CHAT_MSG_ADDON"] = function(ctx, _, prefix, text)
+            if prefix ~= addonPrefix then return end
+
+            if not string.match(text, "%d+.%d+.%d+") then
+                JLibLog:Warn(ctx, "Received invalid Banker version: '%s'", text)
+                return
+            end
+
+            if text == latest then return end
+
+            if JLibUtil.IsVersionNewer(version or "0.0.0", latest or "0.0.0") then
+                JLibLog:Printf(
+                    "Version |cff%s%s|r is available (you have |cff%s%s|r).",
+                    "c4a7e7",
+                    text,
+                    "f6c177",
+                    version
+                )
+                latest = text
+            end
         end,
     },
 })

@@ -127,6 +127,24 @@ local function ParseCoinText(text)
     return total
 end
 
+local function SplitVersion(ver)
+    local major, minor, patch = string.split(".", ver)
+    return { tonumber(major), tonumber(minor), tonumber(patch) }
+end
+
+--- Returns true, when b is newer than a.
+---@param a string
+---@param b string
+---@return boolean
+local function IsVersionNewer(a, b)
+    local majorA, minorA, patchA = SplitVersion(a)
+    local majorB, minorB, patchB = SplitVersion(b)
+
+    if majorA ~= majorB then return majorA < majorB end
+    if minorA ~= minorB then return minorA < minorB end
+    return patchA < patchB
+end
+
 JLibUtil.RunAsync = RunAsync
 
 JLibUtil.IsArray = IsArray
@@ -137,3 +155,5 @@ JLibUtil.RenameField = RenameField
 
 JLibUtil.GetCharFullName = GetCharFullName
 JLibUtil.ParseCoinText = ParseCoinText
+
+JLibUtil.IsVersionNewer = IsVersionNewer
