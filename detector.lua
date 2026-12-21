@@ -79,23 +79,6 @@ local function OnChatMsgMoney(
     UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory(ctx))
 end
 
---- CHAT_MSG_SYSTEM handler
----@param ctx table<string, any>
----@param text string
-local function OnChatMsgSystem(ctx, _, text)
-    local isLoot = string.match(text, "Received %d+ %u%l+")
-
-    if not isLoot then return end
-
-    local total = JLibUtil.ParseCoinText(text)
-
-    JLibUtil.MergeTable(ctx, Detector.ctx)
-    ctx["lootMsg"] = text
-
-    JLibLog:Debug(ctx, "Possibly container money: %d", total)
-    JLibLog:Printf("(MsgSystem) Did you just receive %s from container?", GetMoneyString(total))
-end
-
 --- SHOW_LOOT_TOAST handler
 ---@param ctx table<string, any>
 ---@param typeID string one of "item", "money", "currency"
@@ -256,7 +239,6 @@ function InitProfDetector(db)
     JLib:RegisterEvent("MERCHANT_CLOSED", OnMerchantClosed)
 
     JLib:RegisterEvent("CHAT_MSG_MONEY", OnChatMsgMoney)
-    JLib:RegisterEvent("CHAT_MSG_SYSTEM", OnChatMsgSystem)
     JLib:RegisterEvent("SHOW_LOOT_TOAST", OnShowLootToast)
 
     JLib:RegisterEvent("QUEST_TURNED_IN", OnQuestTurnedIn)
