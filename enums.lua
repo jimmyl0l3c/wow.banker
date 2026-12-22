@@ -19,7 +19,6 @@ BankerGoldCategory = {
     Mail = "Mail",
     Trade = "Trade",
     Quests = "Quests",
-    Containers = "Containers",
     Loot = "Loot",
     Unknown = "Unknown",
 }

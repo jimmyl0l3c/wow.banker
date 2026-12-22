@@ -4,6 +4,14 @@ Addon for World of Warcraft Forever for tracking gold and items across character
 
 ![Addon preview](./img/screenshot.png)
 
+## Installation
+
+```bash
+git clone \
+    git@github.com:jimmyl0l3c/wow.banker.git \
+    "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/Banker"
+```
+
 ## Tracking the difference
 
 The addon also tracks, what you spend/make your gold on during your sessions. It is capable of detecting the following categories:
@@ -15,12 +23,11 @@ The addon also tracks, what you spend/make your gold on during your sessions. It
 - Auction
 - Vendor
 - Quests
-- Loot
+- Loot (includes gold from containers)
 
 Everything else gets added to the `Unknown` category. Planned categories:
 
 - Trade
-- Containers (e.g. coin pouch)
 
 ## (WIP) Tracking items across characters
 

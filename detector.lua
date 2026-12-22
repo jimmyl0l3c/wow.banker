@@ -93,7 +93,12 @@ local function OnShowLootToast(ctx, _, typeID, _, quantity, _, _, personalToast,
     ctx["toastMethod"] = toastMethod
 
     JLibLog:Debug(ctx, "Possibly container money: %d", quantity)
-    JLibLog:Printf("(Toast) Did you just receive %s from container?", GetMoneyString(quantity))
+    JLibLog:Printf("Did you just receive %s from container?", GetMoneyString(quantity))
+
+    -- NOTE: Loot from containers, like "Coin Pouch".
+
+    UpdateGoldDiff(ctx, Detector.db, quantity, BankerGoldCategory.Loot)
+    UpdateGoldDiff(ctx, Detector.db, -quantity, GetGoldCategory(ctx))
 end
 
 --- MAIL_INBOX_UPDATE handler
