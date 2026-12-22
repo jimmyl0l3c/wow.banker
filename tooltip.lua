@@ -11,7 +11,7 @@ local GoldCategoryOrder = {
     BankerGoldCategory.Trade,
     BankerGoldCategory.Quests,
     BankerGoldCategory.Loot,
-    BankerGoldCategory.Unknown,
+    BankerGoldCategory.Other,
 }
 
 --- Return sign and absolute value of a number, return red or green color depending on the sign.

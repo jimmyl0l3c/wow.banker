@@ -12,7 +12,7 @@ function InitSession() return { total_diff = 0, diff = {} } end
 ---@param diff number
 ---@param category banker.GoldCategory
 function UpdateGoldDiff(ctx, db, diff, category)
-    category = category or BankerGoldCategory.Unknown
+    category = category or BankerGoldCategory.Other
 
     local fullName = JLibUtil.GetCharFullName()
     local sessionName = GetSessionName()

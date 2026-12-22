@@ -20,7 +20,7 @@ BankerGoldCategory = {
     Trade = "Trade",
     Quests = "Quests",
     Loot = "Loot",
-    Unknown = "Unknown",
+    Other = "Other",
 }
 
 ---@enum banker.BagType

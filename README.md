@@ -25,7 +25,7 @@ The addon also tracks, what you spend/make your gold on during your sessions. It
 - Quests
 - Loot (includes gold from containers)
 
-Everything else gets added to the `Unknown` category. Planned categories:
+Everything else gets added to the `Other` category. Planned categories:
 
 - Trade
 

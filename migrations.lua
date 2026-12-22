@@ -18,7 +18,7 @@ BankerDefaults = {
 
 ---@type jlib.Database.MigrationOpts
 BankerMigrations = {
-    dataVersion = 3,
+    dataVersion = 4,
     migrations = {
         [1] = function(db)
             ---@type banker.Account
@@ -30,7 +30,7 @@ BankerMigrations = {
 
                     if not session.diff then
                         session.diff = {
-                            [BankerGoldCategory.Unknown] = session.total_diff,
+                            ["Unknown"] = session.total_diff,
                         }
                     end
                 end
@@ -62,6 +62,16 @@ BankerMigrations = {
                     bags = {},
                     freeSlots = 0,
                 }
+            end
+        end,
+        [4] = function(db)
+            ---@type banker.Account
+            local account = db.account
+
+            for _, char in pairs(account.characters) do
+                for _, session in pairs(char.sessions) do
+                    JLibUtil.RenameField(session.diff, "Unknown", BankerGoldCategory.Other)
+                end
             end
         end,
     },

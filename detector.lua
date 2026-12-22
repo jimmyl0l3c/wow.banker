@@ -151,7 +151,7 @@ local function OnCloseInboxItem(ctx, _, mailIndex)
 
     if nonAuctionMoney then
         UpdateGoldDiff(ctx, Detector.db, nonAuctionMoney, BankerGoldCategory.Mail)
-        UpdateGoldDiff(ctx, Detector.db, -nonAuctionMoney, BankerGoldCategory.Unknown)
+        UpdateGoldDiff(ctx, Detector.db, -nonAuctionMoney, BankerGoldCategory.Other)
         return
     end
 
@@ -170,7 +170,7 @@ local function OnCloseInboxItem(ctx, _, mailIndex)
     end
 
     UpdateGoldDiff(ctx, Detector.db, auctionMoney, BankerGoldCategory.Auction)
-    UpdateGoldDiff(ctx, Detector.db, -auctionMoney, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(ctx, Detector.db, -auctionMoney, BankerGoldCategory.Other)
 end
 
 --- MAIL_CLOSED handler
@@ -193,7 +193,7 @@ local function OnQuestTurnedIn(ctx, _, questID, xpReward, moneyReward)
     ctx["questMoney"] = moneyReward
 
     UpdateGoldDiff(ctx, Detector.db, moneyReward, BankerGoldCategory.Quests)
-    UpdateGoldDiff(ctx, Detector.db, -moneyReward, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(ctx, Detector.db, -moneyReward, BankerGoldCategory.Other)
 end
 
 --- Capture mail that is being sent.
@@ -222,7 +222,7 @@ local function OnMailSendSuccess(ctx, _)
     local total = Detector.ctx.pendingMail.price
 
     UpdateGoldDiff(ctx, Detector.db, -total, BankerGoldCategory.Mail)
-    UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Unknown)
+    UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Other)
 
     Detector.ctx.pendingMail = nil
 end
@@ -279,5 +279,5 @@ function GetGoldCategory(ctx)
 
     if UnitOnTaxi("player") then return BankerGoldCategory.Taxi end
 
-    return BankerGoldCategory.Unknown
+    return BankerGoldCategory.Other
 end
