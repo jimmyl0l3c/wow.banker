@@ -1,32 +1,5 @@
 local DIVIDER = "|TInterface\\Common\\UI-TooltipDivider-Transparent:8:200:0:0:8:8:0:200:0:8|t"
 
-local GoldCategoryOrder = {
-    BankerGoldCategory.ClassTrainer,
-    BankerGoldCategory.ProfTrainer,
-    BankerGoldCategory.ProfSupply,
-    BankerGoldCategory.Auction,
-    BankerGoldCategory.Taxi,
-    BankerGoldCategory.Vendor,
-    BankerGoldCategory.Mail,
-    BankerGoldCategory.Trade,
-    BankerGoldCategory.Quests,
-    BankerGoldCategory.Loot,
-    BankerGoldCategory.Other,
-}
-
---- Return sign and absolute value of a number, return red or green color depending on the sign.
----@param amount number of money to format
----@return string sign
----@return number abs_amount
----@return banker.Color amount_col
-local function formatMoney(amount)
-    local sign = amount < 0 and "-" or "+"
-    local diff_col = amount < 0 and Colors[ColorNames.red] or Colors[ColorNames.green]
-    local abs_diff = math.abs(amount)
-
-    return sign, abs_diff, diff_col
-end
-
 --- Attach gold tooltip to a frame.
 ---@param moneyFrame any UI frame
 ---@param account banker.Account user account
@@ -38,7 +11,7 @@ function AttachGoldTooltip(moneyFrame, account, charName)
     moneyFrame:EnableMouse(true)
 
     moneyFrame:HookScript("OnEnter", function(self)
-        local sessionName = GetSessionName()
+        local sessionName = BankerUtil.GetSessionName()
 
         ---@type banker.Settings
         local settings = JLibDB.db and JLibDB.db.settings
@@ -93,7 +66,7 @@ function AttachGoldTooltip(moneyFrame, account, charName)
                 if char.sessions[sessionName] then
                     session_diff = char.sessions[sessionName].total_diff
 
-                    local sign, abs_diff, diff_col = formatMoney(session_diff)
+                    local sign, abs_diff, diff_col = BankerUtil.FormatMoney(session_diff)
 
                     if anonymizeNames then name = AnonymizeName() end
 
@@ -112,7 +85,7 @@ function AttachGoldTooltip(moneyFrame, account, charName)
                 diff_sum = diff_sum + session_diff
             end
 
-            local sum_sign, abs_sum, sum_diff_col = formatMoney(diff_sum)
+            local sum_sign, abs_sum, sum_diff_col = BankerUtil.FormatMoney(diff_sum)
 
             GameTooltip:AddDoubleLine(
                 "Sum",
@@ -131,18 +104,18 @@ function AttachGoldTooltip(moneyFrame, account, charName)
         GameTooltip:AddLine("Session by category", 1, 0.82, 0)
 
         if not account.characters[charName].sessions[sessionName] then
-            account.characters[charName].sessions[sessionName] = InitSession()
+            account.characters[charName].sessions[sessionName] = BankerUtil.InitSession()
             JLibLog:Debug({}, "Initialized new session: %s", sessionName)
         end
 
         local total_diff = 0
         local session = account.characters[charName].sessions[sessionName]
 
-        for _, category in ipairs(GoldCategoryOrder) do
+        for _, category in ipairs(BankerUtil.GoldCategoryOrder) do
             local d = globalSessionCategory and globalSession[category] or session.diff[category]
 
             if d and d ~= 0 then
-                local sign, abs_diff, diff_col = formatMoney(d)
+                local sign, abs_diff, diff_col = BankerUtil.FormatMoney(d)
                 total_diff = total_diff + d
 
                 GameTooltip:AddDoubleLine(
@@ -158,7 +131,7 @@ function AttachGoldTooltip(moneyFrame, account, charName)
             end
         end
 
-        local sign, abs_diff, diff_col = formatMoney(total_diff)
+        local sign, abs_diff, diff_col = BankerUtil.FormatMoney(total_diff)
 
         GameTooltip:AddDoubleLine(
             "Sum",

@@ -75,8 +75,8 @@ local function OnChatMsgMoney(
     JLibUtil.MergeTable(ctx, Detector.ctx)
     ctx["lootMsg"] = text
 
-    UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Loot)
-    UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory(ctx))
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Loot)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, -total, GetGoldCategory(ctx))
 end
 
 --- SHOW_LOOT_TOAST handler
@@ -97,8 +97,8 @@ local function OnShowLootToast(ctx, _, typeID, _, quantity, _, _, personalToast,
 
     -- NOTE: Loot from containers, like "Coin Pouch".
 
-    UpdateGoldDiff(ctx, Detector.db, quantity, BankerGoldCategory.Loot)
-    UpdateGoldDiff(ctx, Detector.db, -quantity, GetGoldCategory(ctx))
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, quantity, BankerGoldCategory.Loot)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, -quantity, GetGoldCategory(ctx))
 end
 
 --- MAIL_INBOX_UPDATE handler
@@ -150,8 +150,8 @@ local function OnCloseInboxItem(ctx, _, mailIndex)
     ctx["mailSubject"] = subject
 
     if nonAuctionMoney then
-        UpdateGoldDiff(ctx, Detector.db, nonAuctionMoney, BankerGoldCategory.Mail)
-        UpdateGoldDiff(ctx, Detector.db, -nonAuctionMoney, BankerGoldCategory.Other)
+        BankerUtil.UpdateGoldDiff(ctx, Detector.db, nonAuctionMoney, BankerGoldCategory.Mail)
+        BankerUtil.UpdateGoldDiff(ctx, Detector.db, -nonAuctionMoney, BankerGoldCategory.Other)
         return
     end
 
@@ -169,8 +169,8 @@ local function OnCloseInboxItem(ctx, _, mailIndex)
         return
     end
 
-    UpdateGoldDiff(ctx, Detector.db, auctionMoney, BankerGoldCategory.Auction)
-    UpdateGoldDiff(ctx, Detector.db, -auctionMoney, BankerGoldCategory.Other)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, auctionMoney, BankerGoldCategory.Auction)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, -auctionMoney, BankerGoldCategory.Other)
 end
 
 --- MAIL_CLOSED handler
@@ -192,8 +192,8 @@ local function OnQuestTurnedIn(ctx, _, questID, xpReward, moneyReward)
     ctx["questID"] = questID
     ctx["questMoney"] = moneyReward
 
-    UpdateGoldDiff(ctx, Detector.db, moneyReward, BankerGoldCategory.Quests)
-    UpdateGoldDiff(ctx, Detector.db, -moneyReward, BankerGoldCategory.Other)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, moneyReward, BankerGoldCategory.Quests)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, -moneyReward, BankerGoldCategory.Other)
 end
 
 --- Capture mail that is being sent.
@@ -221,8 +221,8 @@ local function OnMailSendSuccess(ctx, _)
 
     local total = Detector.ctx.pendingMail.price
 
-    UpdateGoldDiff(ctx, Detector.db, -total, BankerGoldCategory.Mail)
-    UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Other)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, -total, BankerGoldCategory.Mail)
+    BankerUtil.UpdateGoldDiff(ctx, Detector.db, total, BankerGoldCategory.Other)
 
     Detector.ctx.pendingMail = nil
 end

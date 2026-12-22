@@ -1,17 +1,17 @@
 --- Returns name of the current session.
 ---@return string sessionName
-function GetSessionName() return tostring(date("%y-%m-%d")) end
+local function GetSessionName() return tostring(date("%y-%m-%d")) end
 
 --- Create a new session.
 ---@return banker.Session
-function InitSession() return { total_diff = 0, diff = {} } end
+local function InitSession() return { total_diff = 0, diff = {} } end
 
 --- Update diff of the current character in the current session in the set category.
 ---@param ctx table<string, any>
 ---@param db banker.Database
 ---@param diff number
 ---@param category banker.GoldCategory
-function UpdateGoldDiff(ctx, db, diff, category)
+local function UpdateGoldDiff(ctx, db, diff, category)
     category = category or BankerGoldCategory.Other
 
     local fullName = JLibUtil.GetCharFullName()
@@ -41,3 +41,37 @@ function UpdateGoldDiff(ctx, db, diff, category)
         tostring(session.total_diff)
     )
 end
+
+--- Return sign and absolute value of a number, return red or green color depending on the sign.
+---@param amount number of money to format
+---@return string sign
+---@return number abs_amount
+---@return banker.Color amount_col
+local function formatMoney(amount)
+    local sign = amount < 0 and "-" or "+"
+    local diff_col = amount < 0 and Colors[ColorNames.red] or Colors[ColorNames.green]
+    local abs_diff = math.abs(amount)
+
+    return sign, abs_diff, diff_col
+end
+
+BankerUtil = {
+    GoldCategoryOrder = {
+        BankerGoldCategory.ClassTrainer,
+        BankerGoldCategory.ProfTrainer,
+        BankerGoldCategory.ProfSupply,
+        BankerGoldCategory.Auction,
+        BankerGoldCategory.Taxi,
+        BankerGoldCategory.Vendor,
+        BankerGoldCategory.Mail,
+        BankerGoldCategory.Trade,
+        BankerGoldCategory.Quests,
+        BankerGoldCategory.Loot,
+        BankerGoldCategory.Other,
+    },
+}
+
+BankerUtil.InitSession = InitSession
+BankerUtil.GetSessionName = GetSessionName
+BankerUtil.FormatMoney = formatMoney
+BankerUtil.UpdateGoldDiff = UpdateGoldDiff

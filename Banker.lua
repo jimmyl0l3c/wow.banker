@@ -86,12 +86,12 @@ JLib:Addon({
             }
         end
 
-        local session_name = GetSessionName()
+        local session_name = BankerUtil.GetSessionName()
 
         if not db.account.characters[fullName].sessions[session_name] then
             JLibLog:Info({}, "init session: %s", session_name)
 
-            db.account.characters[fullName].sessions[session_name] = InitSession()
+            db.account.characters[fullName].sessions[session_name] = BankerUtil.InitSession()
         end
 
         local char = db.account.characters[fullName]
@@ -104,7 +104,7 @@ JLib:Addon({
 
             char.wallet[BankerCurrency.Gold] = new_value
 
-            UpdateGoldDiff(ctx, db, diff, GetGoldCategory(ctx))
+            BankerUtil.UpdateGoldDiff(ctx, db, diff, GetGoldCategory(ctx))
         end)
 
         InitProfDetector(db)
