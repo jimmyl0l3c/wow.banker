@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Banker
 ## Author: Filip Joska
-## Version: 0.15.0
+## Version: 0.15.1
 ## IconTexture: Interface\ICONS\INV_Misc_Bag_12
 ## AddonCompartmentFunc: Banker_OnAddonCompartmentClick
 ## OptionalDeps: _DebugLog

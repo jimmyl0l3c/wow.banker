@@ -22,7 +22,7 @@ BankerMigrations = {
     migrations = {
         [1] = function(db)
             ---@type banker.Account
-            local account = db.account
+            local account = db.account or db.data.account
 
             for _, char in pairs(account.characters) do
                 for _, session in pairs(char.sessions) do
@@ -38,7 +38,7 @@ BankerMigrations = {
         end,
         [2] = function(db)
             ---@type banker.Account
-            local account = db.account
+            local account = db.account or db.data.account
 
             for _, char in pairs(account.characters) do
                 for _, session in pairs(char.sessions) do
@@ -49,7 +49,7 @@ BankerMigrations = {
         end,
         [3] = function(db)
             ---@type banker.Account
-            local account = db.account
+            local account = db.account or db.data.account
 
             for _, char in pairs(account.characters) do
                 char.inventory = {
@@ -66,7 +66,7 @@ BankerMigrations = {
         end,
         [4] = function(db)
             ---@type banker.Account
-            local account = db.account
+            local account = db.account or db.data.account
 
             for _, char in pairs(account.characters) do
                 for _, session in pairs(char.sessions) do
